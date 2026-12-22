@@ -154,7 +154,7 @@ class WorkbenchApp {
           if (licenseMsg) licenseMsg.textContent = 'License cleared. Using Free tier.';
           return;
         }
-        if (licenseMsg) licenseMsg.textContent = 'Verifying with Polar.sh...';
+        if (licenseMsg) licenseMsg.textContent = 'Verifying license key...';
         try {
           const res = await fetch(`${endpoint}/api/license/verify`, {
             method: 'POST',
@@ -165,7 +165,7 @@ class WorkbenchApp {
           if (data.valid) {
             localStorage.setItem('protohub_polar_license', key);
             if (proBadge) { proBadge.textContent = '👑 Pro Active'; proBadge.style.background = '#dcfce7'; proBadge.style.color = '#166534'; }
-            if (licenseMsg) licenseMsg.textContent = '✅ Polar.sh Pro license verified!';
+            if (licenseMsg) licenseMsg.textContent = '✅ ProtoHub Pro license verified!';
           } else {
             if (proBadge) { proBadge.textContent = 'Free (7-day link)'; proBadge.style.background = '#f1f5f9'; proBadge.style.color = '#475569'; }
             if (licenseMsg) licenseMsg.textContent = `❌ ${data.reason || 'Invalid license key'}`;

@@ -4,12 +4,16 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-# Replace with your Polar.sh Organization ID (from https://polar.sh dashboard)
-POLAR_ORGANIZATION_ID = "your-polar-org-id"
+# Supported providers: "creem" (Creem.io) or "lemonsqueezy" (Lemon Squeezy)
+BILLING_PROVIDER = "creem"
+# Optional: for Lemon Squeezy, restrict validation to your Store ID (leave blank to accept any store key from your product)
+LEMONSQUEEZY_STORE_ID = ""
 # Free tier default TTL in days (Pro users can create permanent links)
 FREE_TTL_DAYS = "7"
-# Public checkout URL shown in Studio upgrade CTA (Polar.sh checkout link)
-PRO_CHECKOUT_URL = "https://polar.sh"
+# Public checkout URL shown in Studio upgrade CTA
+PRO_CHECKOUT_URL = "https://www.creem.io"
+
+# Secret (set via `npx wrangler secret put CREEM_API_KEY` when using Creem.io)
 
 # Cloudflare KV stores metadata, comments, and hosted HTML (up to 25 MB per file, zero credit card required)
 [[kv_namespaces]]

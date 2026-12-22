@@ -35,49 +35,73 @@ async function sha256Hex(text) {
 }
 
 /**
- * Validate a Polar.sh License Key using Polar's public customer portal validation endpoint.
- * Docs: https://docs.polar.sh/features/benefits/license-keys
+ * Validate a Pro License Key against Creem.io or Lemon Squeezy.
+ * - Creem.io:       POST https://api.creem.io/v1/licenses/validate (requires secret CREEM_API_KEY)
+ * - Lemon Squeezy:  POST https://api.lemonsqueezy.com/v1/licenses/validate (public endpoint, optional LEMONSQUEEZY_STORE_ID check)
  */
-async function validatePolarLicense(licenseKey, env) {
+async function validateProLicense(licenseKey, env) {
   if (!licenseKey || typeof licenseKey !== 'string') {
     return { valid: false, plan: 'free', reason: 'Missing license key' };
   }
   const trimmed = licenseKey.trim();
-  const orgId = env.POLAR_ORGANIZATION_ID;
-
-  if (!orgId || orgId === 'your-polar-org-id') {
-    return {
-      valid: false,
-      plan: 'free',
-      reason: 'POLAR_ORGANIZATION_ID is not configured on the Cloud Worker yet.',
-    };
-  }
+  const provider = (env.BILLING_PROVIDER || 'creem').toLowerCase();
 
   try {
-    const res = await fetch('https://api.polar.sh/v1/customer-portal/license-keys/validate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        key: trimmed,
-        organization_id: orgId,
-      }),
-    });
-
-    if (!res.ok) {
-      return { valid: false, plan: 'free', reason: `Invalid or inactive license (${res.status})` };
+    if (provider === 'lemonsqueezy') {
+      const form = new URLSearchParams();
+      form.set('license_key', trimmed);
+      const res = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: form.toString(),
+      });
+      const data = await res.json().catch(() => ({}));
+      const storeMatch = !env.LEMONSQUEEZY_STORE_ID || String(data?.meta?.store_id || '') === String(env.LEMONSQUEEZY_STORE_ID);
+      const isActive = Boolean(data.valid && storeMatch && data?.license_key?.status !== 'disabled' && data?.license_key?.status !== 'expired');
+      return {
+        valid: isActive,
+        plan: isActive ? 'pro' : 'free',
+        provider: 'lemonsqueezy',
+        status: data?.license_key?.status || (isActive ? 'active' : 'invalid'),
+        expiresAt: data?.license_key?.expires_at || null,
+        reason: isActive ? undefined : (data.error || 'Invalid or expired Lemon Squeezy license key'),
+      };
     }
 
-    const data = await res.json();
-    const isActive = data.status === 'granted' && (!data.expires_at || new Date(data.expires_at) > new Date());
+    // Default: Creem.io
+    const apiKey = env.CREEM_API_KEY;
+    if (!apiKey) {
+      return {
+        valid: false,
+        plan: 'free',
+        provider: 'creem',
+        reason: 'CREEM_API_KEY secret is not configured on the Cloud Worker yet.',
+      };
+    }
+
+    const res = await fetch('https://api.creem.io/v1/licenses/validate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+      },
+      body: JSON.stringify({ key: trimmed }),
+    });
+    const data = await res.json().catch(() => ({}));
+    const isActive = res.ok && (data.status === 'active' || data.valid === true);
     return {
       valid: isActive,
       plan: isActive ? 'pro' : 'free',
-      status: data.status,
+      provider: 'creem',
+      status: data.status || (isActive ? 'active' : 'invalid'),
       expiresAt: data.expires_at || null,
-      displayKey: data.display_key || trimmed.slice(0, 8) + '...',
+      reason: isActive ? undefined : (data.message || data.error || `Invalid Creem license key (${res.status})`),
     };
   } catch (err) {
-    return { valid: false, plan: 'free', reason: `Polar validation error: ${err.message}` };
+    return { valid: false, plan: 'free', provider, reason: `License validation error: ${err.message}` };
   }
 }
 
@@ -192,7 +216,7 @@ export default {
     // 2. Verify Polar.sh Pro License
     if (pathname === '/api/license/verify' && request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
-      const result = await validatePolarLicense(body.licenseKey, env);
+      const result = await validateProLicense(body.licenseKey, env);
       return json(result, result.valid ? 200 : 400);
     }
 
@@ -204,7 +228,7 @@ export default {
       }
 
       const licenseKey = request.headers.get('X-ProtoHub-License') || body.licenseKey || '';
-      const license = licenseKey ? await validatePolarLicense(licenseKey, env) : { valid: false, plan: 'free' };
+      const license = licenseKey ? await validateProLicense(licenseKey, env) : { valid: false, plan: 'free' };
       const isPro = license.valid && license.plan === 'pro';
 
       // Enforce Pro-only gates cleanly
