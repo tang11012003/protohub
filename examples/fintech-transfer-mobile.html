@@ -69,6 +69,7 @@
         "scope": "page:transfer",
         "target": "#fx-countdown",
         "title": "Auto-refresh expired FX quote",
+        "content": "When the 15-minute timer hits 00:00, disable the primary CTA, display the rate delta inline, and require one tap to accept the refreshed quote before biometric auth.",
         "desc": "When the 15-minute timer hits 00:00, disable the primary CTA, display the rate delta inline, and require one tap to accept the refreshed quote before biometric auth.",
         "sdd": { "blockId": "SEC-5.1 FX Quote Expiry" }
       },
@@ -79,6 +80,7 @@
         "scope": "page:transfer",
         "target": "#btn-confirm-payout",
         "title": "Step-up auth threshold ($1,000+)",
+        "content": "Transfers >= $1,000 USD require WebAuthn / Face ID verification. Fallback to 6-digit SMS OTP is only allowed when device biometrics are unenrolled.",
         "desc": "Transfers >= $1,000 USD require WebAuthn / Face ID verification. Fallback to 6-digit SMS OTP is only allowed when device biometrics are unenrolled.",
         "sdd": { "blockId": "SEC-6.2 Step-up Auth" }
       }

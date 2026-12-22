@@ -163,6 +163,12 @@
     if (langBtn) {
       langBtn.textContent = currentLang === 'en' ? 'EN/中' : '中/EN';
     }
+    const previewIframe = document.getElementById('preview-iframe');
+    if (previewIframe && previewIframe.contentWindow) {
+      try {
+        previewIframe.contentWindow.postMessage({ type: 'PROTOHUB_SET_LANG', lang: currentLang }, '*');
+      } catch (_) {}
+    }
   }
 
   window.protoHubI18n = {

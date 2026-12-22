@@ -1946,4 +1946,145 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(initialize, 0), { once: true });
   else setTimeout(initialize, 0);
+
+  // ==================== ProtoHub Bilingual I18n Bridge (EN / ZH) ====================
+  (function installEditorI18nBridge() {
+    const ZH_TO_EN = {
+      "原型说明": "Prototype Specs",
+      "新增栏目": "+ Section",
+      "删除栏目": "Delete",
+      "编辑": "Edit",
+      "取消": "Cancel",
+      "保存说明": "Save Spec",
+      "标注编辑": "Annotation Editor",
+      "当前标注": "Annotations",
+      "显示标注": "Show Pins",
+      "💾 应用修改到文件": "💾 Apply to File",
+      "应用修改到文件": "Apply to File",
+      "当前页面": "Current Page",
+      "全部页面": "All Pages",
+      "+ 新增标注": "+ Add Pin",
+      "新增标注": "New Annotation",
+      "编辑标注": "Edit Annotation",
+      "取消选点": "Cancel Pin",
+      "全部": "All",
+      "原有": "Original",
+      "新增": "Added",
+      "已修改": "Modified",
+      "已删除": "Deleted",
+      "暂无标注内容": "No description yet",
+      "暂无标注": "No annotations",
+      "暂无说明栏目": "No spec sections yet",
+      "正文": "Paragraph",
+      "一级标题": "Heading 1",
+      "二级标题": "Heading 2",
+      "三级标题": "Heading 3",
+      "链": "Link",
+      "断": "Unlink",
+      "清": "Clear",
+      "保存标注": "Save Pin",
+      "删除标注": "Delete Pin",
+      "恢复标注": "Restore Pin",
+      "直接采用": "Use Directly",
+      "AI 润色": "AI Polish",
+      "AI润色": "AI Polish",
+      "关闭": "Close",
+      "确认": "Confirm",
+      "标题": "Title",
+      "标注标题": "Annotation Title",
+      "标注正文": "Specification Details",
+      "栏目名称": "Section Title",
+      "说明正文": "Section Content"
+    };
+    const EN_TO_ZH = Object.fromEntries(Object.entries(ZH_TO_EN).map(([zh, en]) => [en, zh]));
+
+    function getLang() {
+      try {
+        return localStorage.getItem("protohub_lang") || "en";
+      } catch (_) {
+        return "en";
+      }
+    }
+
+    let currentLang = getLang();
+
+    function translateText(raw, lang) {
+      if (!raw || typeof raw !== "string") return raw;
+      const trimmed = raw.trim();
+      if (!trimmed) return raw;
+      const map = lang === "en" ? ZH_TO_EN : EN_TO_ZH;
+      if (map[trimmed]) {
+        return raw.replace(trimmed, map[trimmed]);
+      }
+      if (lang === "en") {
+        const mSaved = trimmed.match(/^已保存\s*(\d+)\s*项$/);
+        if (mSaved) return raw.replace(trimmed, `Saved ${mSaved[1]}`);
+        const mCount = trimmed.match(/^(当前页面|全部页面|全部|原有|新增|已修改|已删除)\s+(\d+)$/);
+        if (mCount && ZH_TO_EN[mCount[1]]) return raw.replace(trimmed, `${ZH_TO_EN[mCount[1]]} ${mCount[2]}`);
+      } else {
+        const mSavedEn = trimmed.match(/^Saved\s*(\d+)$/);
+        if (mSavedEn) return raw.replace(trimmed, `已保存 ${mSavedEn[1]} 项`);
+        const mCountEn = trimmed.match(/^(Current Page|All Pages|All|Original|Added|Modified|Deleted)\s+(\d+)$/);
+        if (mCountEn && EN_TO_ZH[mCountEn[1]]) return raw.replace(trimmed, `${EN_TO_ZH[mCountEn[1]]} ${mCountEn[2]}`);
+      }
+      return raw;
+    }
+
+    function applyToRoot(root, lang) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent || parent.isContentEditable || parent.closest("[contenteditable='true']")) continue;
+        const next = translateText(node.nodeValue, lang);
+        if (next !== node.nodeValue) node.nodeValue = next;
+      }
+    }
+
+    function applyEditorLang(lang) {
+      currentLang = lang === "zh" ? "zh" : "en";
+      const selectors = [
+        ".proto-editor-right-panel",
+        ".proto-editor-doc-actions",
+        ".proto-editor-doc-editor",
+        ".proto-editor-modal",
+        ".proto-editor-toolbar",
+        ".protoMobile-docs-head",
+        ".protoMobile-notes-head",
+        ".protoWeb-review-head"
+      ];
+      selectors.forEach((sel) => {
+        document.querySelectorAll(sel).forEach((el) => applyToRoot(el, currentLang));
+      });
+    }
+
+    let rafId = 0;
+    const scheduleApply = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        applyEditorLang(currentLang);
+      });
+    };
+
+    const observer = new MutationObserver(scheduleApply);
+    const startObserver = () => {
+      if (!document.body) return;
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      applyEditorLang(currentLang);
+    };
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "PROTOHUB_SET_LANG" && e.data.lang) {
+        applyEditorLang(e.data.lang);
+      }
+    });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => setTimeout(startObserver, 120), { once: true });
+    } else {
+      setTimeout(startObserver, 120);
+    }
+  }());
 }());

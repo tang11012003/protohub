@@ -100,6 +100,7 @@
         "scope": "page:billing",
         "target": "#btn-upgrade-seats",
         "title": "Mid-cycle seat upgrade proration formula",
+        "content": "Adding seats mid-cycle charges `(remaining_days / total_cycle_days) * seat_price * added_seats` immediately. Seat reductions apply at next renewal date without partial refunds.",
         "desc": "Adding seats mid-cycle charges `(remaining_days / total_cycle_days) * seat_price * added_seats` immediately. Seat reductions apply at next renewal date without partial refunds.",
         "sdd": { "blockId": "SEC-3.1 Billing Proration" }
       },
@@ -110,6 +111,7 @@
         "scope": "page:billing",
         "target": "#metric-tokens",
         "title": "80% soft warning & 105% grace buffer",
+        "content": "Crossing 80% fires `quota.warning.80` webhook and turns the status amber. API calls remain unthrottled until 105% to prevent mid-workflow failures.",
         "desc": "Crossing 80% fires `quota.warning.80` webhook and turns the status amber. API calls remain unthrottled until 105% to prevent mid-workflow failures.",
         "sdd": { "blockId": "SEC-4.2 Quota Guardrails" }
       }

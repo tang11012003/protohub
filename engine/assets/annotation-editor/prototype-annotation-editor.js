@@ -135,7 +135,7 @@
 
   function mobileScopeNode(appRoot, noteScope, context) {
     if (context && matchesScope(noteScope, context.scope)) return context.scopeNode;
-    const nodes = Array.from(appRoot.querySelectorAll("[data-proto-scope]"));
+    const nodes = appRoot && appRoot.querySelectorAll ? Array.from(appRoot.querySelectorAll("[data-proto-scope]")) : [];
     const exact = nodes.find(node => node.dataset.protoScope === noteScope);
     if (exact) return exact;
     if (!String(noteScope).startsWith("page:")) return null;
@@ -473,29 +473,29 @@
 
   function createAdapter() {
     if (state.platform === "mobile") {
-      const stage = document.querySelector(".protoMobile-stage");
-      const appRoot = document.querySelector("[data-proto-app]");
+      const stage = document.querySelector(".protoMobile-stage") || document.getElementById("protoMobileStage");
+      const appRoot = document.querySelector("[data-proto-app]") || document.getElementById("app") || document.getElementById("protoMobileDevice") || document.body;
       return {
         platform: "mobile",
         stage,
         appRoot,
         businessRoot: appRoot,
         leftPanel: document.getElementById("protoMobileDocsPanel") || document.querySelector(".protoMobile-docs-panel"),
-        leftHeader: document.querySelector(".protoMobile-docs-panel .protoMobile-panel-header"),
-        docsNav: document.getElementById("protoMobileDocNav"),
-        docsBody: document.getElementById("protoMobileDocContent"),
-        rightPanel: document.querySelector(".protoMobile-notes-panel"),
+        leftHeader: document.querySelector(".protoMobile-docs-panel .protoMobile-panel-header") || document.querySelector(".protoMobile-docs-panel"),
+        docsNav: document.getElementById("protoMobileDocNav") || document.querySelector(".protoMobile-doc-nav"),
+        docsBody: document.getElementById("protoMobileDocContent") || document.querySelector(".protoMobile-doc-content"),
+        rightPanel: document.querySelector(".protoMobile-notes-panel") || document.getElementById("protoMobileNotesPanel"),
         getContext() {
-          const candidates = Array.from(appRoot.querySelectorAll("[data-proto-scope]"))
+          const candidates = appRoot && appRoot.querySelectorAll ? Array.from(appRoot.querySelectorAll("[data-proto-scope]"))
             .map((node, index) => ({ node, index, scope: node.dataset.protoScope, layer: Number(node.dataset.protoLayer) || 0 }))
-            .filter(item => item.scope && isRenderable(item.node));
-          if (appRoot.matches("[data-proto-scope]") && isRenderable(appRoot)) {
+            .filter(item => item.scope && isRenderable(item.node)) : [];
+          if (appRoot && appRoot.matches && appRoot.matches("[data-proto-scope]") && isRenderable(appRoot)) {
             candidates.unshift({ node: appRoot, index: -1, scope: appRoot.dataset.protoScope, layer: Number(appRoot.dataset.protoLayer) || 0 });
           }
           candidates.sort((a, b) => a.layer - b.layer || a.index - b.index);
           const current = candidates[candidates.length - 1] || { node: appRoot, scope: "page:default" };
-          const title = current.node.querySelector("h1,h2,.navbar-title,.nav-title,.page-title")?.textContent.trim();
-          const activeTab = current.scope.split(":").length >= 3
+          const title = current.node?.querySelector ? current.node.querySelector("h1,h2,.navbar-title,.nav-title,.page-title")?.textContent.trim() : "";
+          const activeTab = current.scope.split(":").length >= 3 && current.node?.querySelector
             ? current.node.querySelector('[role="tab"].is-active,.tabs-bar .tab-item.is-active')?.textContent.trim()
             : "";
           const label = title && activeTab ? `${title} · ${activeTab}` : title;
@@ -508,32 +508,32 @@
       };
     }
 
-    const workspace = document.getElementById("protoWebReviewWorkspace");
-    const appRoot = document.getElementById("protoWebReviewPrototypeFrame") || document.body;
+    const workspace = document.getElementById("protoWebReviewWorkspace") || document.querySelector(".protoWeb-review-workspace");
+    const appRoot = document.getElementById("protoWebReviewPrototypeFrame") || document.querySelector("[data-proto-app]") || document.getElementById("app") || document.body;
     return {
       platform: "web",
       stage: workspace,
       appRoot,
       businessRoot: appRoot,
       leftPanel: document.querySelector(".protoWeb-review-left"),
-      leftHeader: document.querySelector(".protoWeb-review-left .protoWeb-review-side-header"),
+      leftHeader: document.querySelector(".protoWeb-review-left .protoWeb-review-side-header") || document.querySelector(".protoWeb-review-left"),
       docsNav: document.getElementById("protoWebReviewDocsNav"),
       docsBody: document.getElementById("protoWebReviewDocsBody"),
       rightPanel: document.querySelector(".protoWeb-review-right"),
       getContext() {
-        const declared = Array.from(appRoot.querySelectorAll("[data-proto-scope]"))
+        const declared = appRoot && appRoot.querySelectorAll ? Array.from(appRoot.querySelectorAll("[data-proto-scope]"))
           .map((node, index) => ({
             node,
             index,
             scope: node.dataset.protoScope,
             layer: Number(node.dataset.protoLayer) || 0
           }))
-          .filter(item => item.scope && isRenderable(item.node));
+          .filter(item => item.scope && isRenderable(item.node)) : [];
         const declaredOverlays = declared.filter(item => item.layer > 0 || !item.scope.startsWith("page:"));
         if (declaredOverlays.length) {
           declaredOverlays.sort((a, b) => a.layer - b.layer || a.index - b.index);
           const current = declaredOverlays[declaredOverlays.length - 1];
-          const title = current.node.querySelector(".drawer-title,.modal-title,.dialog-title,h1,h2")?.textContent.trim();
+          const title = current.node?.querySelector ? current.node.querySelector(".drawer-title,.modal-title,.dialog-title,h1,h2")?.textContent.trim() : "";
           return {
             scope: current.scope,
             scopeNode: current.node,
@@ -546,8 +546,8 @@
         if (declaredPages.length) {
           declaredPages.sort((a, b) => a.layer - b.layer || a.index - b.index);
           const current = declaredPages[declaredPages.length - 1];
-          const label = current.node.dataset.title
-            || current.node.querySelector(".page-title,h1,h2")?.childNodes[0]?.textContent.trim()
+          const label = current.node?.dataset?.title
+            || (current.node?.querySelector ? current.node.querySelector(".page-title,h1,h2")?.childNodes[0]?.textContent.trim() : null)
             || current.scope.replace(/^page:/, "");
           return { scope: current.scope, scopeNode: current.node, label };
         }
@@ -1112,7 +1112,7 @@
           || page?.querySelector(".page-title,h1,h2")?.childNodes[0]?.textContent.trim()
           || pageKey;
       }
-      const candidates = Array.from(state.adapter.businessRoot.querySelectorAll('[data-proto-scope^="page:"]'));
+      const candidates = state.adapter?.businessRoot?.querySelectorAll ? Array.from(state.adapter.businessRoot.querySelectorAll('[data-proto-scope^="page:"]')) : [];
       const page = candidates.find(node => String(node.dataset.protoScope || "").split(":")[1] === pageKey);
       const pageTitle = page?.querySelector(".navbar-title,.nav-title,.page-title,h1,h2")?.textContent.trim() || pageKey;
       const tabKey = scope.split(":")[2];
@@ -1130,8 +1130,9 @@
       return pageTitle;
     }
     const [type, name] = String(scope || "其他").split(":");
-    const scopeNode = Array.from(state.adapter.businessRoot.querySelectorAll("[data-proto-scope]"))
-      .find(node => node.dataset.protoScope === scope);
+    const scopeNode = state.adapter?.businessRoot?.querySelectorAll
+      ? Array.from(state.adapter.businessRoot.querySelectorAll("[data-proto-scope]")).find(node => node.dataset.protoScope === scope)
+      : null;
     const title = scopeNode?.querySelector(".drawer-title,.sheet-title,.sheet-head b,.dialog-title,.modal-title,.panel-title,.navbar-title,.nav-title,.page-title,h1,h2")?.textContent.trim();
     if (title) return title;
     if (state.platform === "mobile") {
@@ -1873,8 +1874,12 @@
     observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class", "hidden", "style", "aria-hidden", "data-proto-scope", "data-proto-layer"] });
     if (window.ResizeObserver) {
       const resizeObserver = new ResizeObserver(() => scheduleContextUpdate(true));
-      resizeObserver.observe(state.adapter.businessRoot);
-      if (state.adapter.stage && state.adapter.stage !== state.adapter.businessRoot) resizeObserver.observe(state.adapter.stage);
+      if (state.adapter && state.adapter.businessRoot && state.adapter.businessRoot instanceof Element) {
+        resizeObserver.observe(state.adapter.businessRoot);
+      }
+      if (state.adapter && state.adapter.stage && state.adapter.stage !== state.adapter.businessRoot) {
+        resizeObserver.observe(state.adapter.stage);
+      }
     }
   }
 
@@ -1941,4 +1946,145 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(initialize, 0), { once: true });
   else setTimeout(initialize, 0);
+
+  // ==================== ProtoHub Bilingual I18n Bridge (EN / ZH) ====================
+  (function installEditorI18nBridge() {
+    const ZH_TO_EN = {
+      "原型说明": "Prototype Specs",
+      "新增栏目": "+ Section",
+      "删除栏目": "Delete",
+      "编辑": "Edit",
+      "取消": "Cancel",
+      "保存说明": "Save Spec",
+      "标注编辑": "Annotation Editor",
+      "当前标注": "Annotations",
+      "显示标注": "Show Pins",
+      "💾 应用修改到文件": "💾 Apply to File",
+      "应用修改到文件": "Apply to File",
+      "当前页面": "Current Page",
+      "全部页面": "All Pages",
+      "+ 新增标注": "+ Add Pin",
+      "新增标注": "New Annotation",
+      "编辑标注": "Edit Annotation",
+      "取消选点": "Cancel Pin",
+      "全部": "All",
+      "原有": "Original",
+      "新增": "Added",
+      "已修改": "Modified",
+      "已删除": "Deleted",
+      "暂无标注内容": "No description yet",
+      "暂无标注": "No annotations",
+      "暂无说明栏目": "No spec sections yet",
+      "正文": "Paragraph",
+      "一级标题": "Heading 1",
+      "二级标题": "Heading 2",
+      "三级标题": "Heading 3",
+      "链": "Link",
+      "断": "Unlink",
+      "清": "Clear",
+      "保存标注": "Save Pin",
+      "删除标注": "Delete Pin",
+      "恢复标注": "Restore Pin",
+      "直接采用": "Use Directly",
+      "AI 润色": "AI Polish",
+      "AI润色": "AI Polish",
+      "关闭": "Close",
+      "确认": "Confirm",
+      "标题": "Title",
+      "标注标题": "Annotation Title",
+      "标注正文": "Specification Details",
+      "栏目名称": "Section Title",
+      "说明正文": "Section Content"
+    };
+    const EN_TO_ZH = Object.fromEntries(Object.entries(ZH_TO_EN).map(([zh, en]) => [en, zh]));
+
+    function getLang() {
+      try {
+        return localStorage.getItem("protohub_lang") || "en";
+      } catch (_) {
+        return "en";
+      }
+    }
+
+    let currentLang = getLang();
+
+    function translateText(raw, lang) {
+      if (!raw || typeof raw !== "string") return raw;
+      const trimmed = raw.trim();
+      if (!trimmed) return raw;
+      const map = lang === "en" ? ZH_TO_EN : EN_TO_ZH;
+      if (map[trimmed]) {
+        return raw.replace(trimmed, map[trimmed]);
+      }
+      if (lang === "en") {
+        const mSaved = trimmed.match(/^已保存\s*(\d+)\s*项$/);
+        if (mSaved) return raw.replace(trimmed, `Saved ${mSaved[1]}`);
+        const mCount = trimmed.match(/^(当前页面|全部页面|全部|原有|新增|已修改|已删除)\s+(\d+)$/);
+        if (mCount && ZH_TO_EN[mCount[1]]) return raw.replace(trimmed, `${ZH_TO_EN[mCount[1]]} ${mCount[2]}`);
+      } else {
+        const mSavedEn = trimmed.match(/^Saved\s*(\d+)$/);
+        if (mSavedEn) return raw.replace(trimmed, `已保存 ${mSavedEn[1]} 项`);
+        const mCountEn = trimmed.match(/^(Current Page|All Pages|All|Original|Added|Modified|Deleted)\s+(\d+)$/);
+        if (mCountEn && EN_TO_ZH[mCountEn[1]]) return raw.replace(trimmed, `${EN_TO_ZH[mCountEn[1]]} ${mCountEn[2]}`);
+      }
+      return raw;
+    }
+
+    function applyToRoot(root, lang) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent || parent.isContentEditable || parent.closest("[contenteditable='true']")) continue;
+        const next = translateText(node.nodeValue, lang);
+        if (next !== node.nodeValue) node.nodeValue = next;
+      }
+    }
+
+    function applyEditorLang(lang) {
+      currentLang = lang === "zh" ? "zh" : "en";
+      const selectors = [
+        ".proto-editor-right-panel",
+        ".proto-editor-doc-actions",
+        ".proto-editor-doc-editor",
+        ".proto-editor-modal",
+        ".proto-editor-toolbar",
+        ".protoMobile-docs-head",
+        ".protoMobile-notes-head",
+        ".protoWeb-review-head"
+      ];
+      selectors.forEach((sel) => {
+        document.querySelectorAll(sel).forEach((el) => applyToRoot(el, currentLang));
+      });
+    }
+
+    let rafId = 0;
+    const scheduleApply = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        applyEditorLang(currentLang);
+      });
+    };
+
+    const observer = new MutationObserver(scheduleApply);
+    const startObserver = () => {
+      if (!document.body) return;
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      applyEditorLang(currentLang);
+    };
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "PROTOHUB_SET_LANG" && e.data.lang) {
+        applyEditorLang(e.data.lang);
+      }
+    });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => setTimeout(startObserver, 120), { once: true });
+    } else {
+      setTimeout(startObserver, 120);
+    }
+  }());
 }());
