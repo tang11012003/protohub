@@ -4,17 +4,17 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-# Supported providers: "creem" (Creem.io) or "lemonsqueezy" (Lemon Squeezy)
-BILLING_PROVIDER = "creem"
-# Optional: for Lemon Squeezy, restrict validation to your Store ID (leave blank to accept any store key from your product)
+# Supported providers: "gumroad", "lemonsqueezy", or "creem"
+BILLING_PROVIDER = "gumroad"
+# Comma-separated Gumroad Product IDs (Monthly Pro + Early Bird Lifetime)
+GUMROAD_PRODUCT_IDS = "mvwnYquQ_XmEmsD-_YNlXw==,HicN5gclX_LZBDdojlN_3w=="
+# Optional: for Lemon Squeezy
 LEMONSQUEEZY_STORE_ID = ""
 # Free tier default TTL in days (Pro users can create permanent links)
 FREE_TTL_DAYS = "7"
-# Public checkout URL shown in Studio upgrade CTA
-PRO_CHECKOUT_URL = "https://www.creem.io/product/prod_2gdvSbgILacfT7z7iTy7dU"
-EARLY_BIRD_CHECKOUT_URL = "https://www.creem.io/product/prod_34mTcPJM77b0b5LWXeUBde"
-
-# Secret (set via `npx wrangler secret put CREEM_API_KEY` when using Creem.io)
+# Public checkout URLs shown in Studio upgrade CTA
+PRO_CHECKOUT_URL = "https://tangyun2.gumroad.com/l/jdhhg"
+EARLY_BIRD_CHECKOUT_URL = "https://tangyun2.gumroad.com/l/puowlg"
 
 # Cloudflare KV stores metadata, comments, and hosted HTML (up to 25 MB per file, zero credit card required)
 [[kv_namespaces]]

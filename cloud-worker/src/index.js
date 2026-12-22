@@ -35,18 +35,64 @@ async function sha256Hex(text) {
 }
 
 /**
- * Validate a Pro License Key against Creem.io or Lemon Squeezy.
+ * Validate a Pro License Key against Gumroad, Lemon Squeezy, or Creem.io.
+ * - Gumroad:        POST https://api.gumroad.com/v2/licenses/verify (public endpoint, checks GUMROAD_PRODUCT_IDS)
+ * - Lemon Squeezy:  POST https://api.lemonsqueezy.com/v1/licenses/validate (public endpoint)
  * - Creem.io:       POST https://api.creem.io/v1/licenses/validate (requires secret CREEM_API_KEY)
- * - Lemon Squeezy:  POST https://api.lemonsqueezy.com/v1/licenses/validate (public endpoint, optional LEMONSQUEEZY_STORE_ID check)
  */
 async function validateProLicense(licenseKey, env) {
   if (!licenseKey || typeof licenseKey !== 'string') {
     return { valid: false, plan: 'free', reason: 'Missing license key' };
   }
   const trimmed = licenseKey.trim();
-  const provider = (env.BILLING_PROVIDER || 'creem').toLowerCase();
+  const provider = (env.BILLING_PROVIDER || 'gumroad').toLowerCase();
 
   try {
+    if (provider === 'gumroad') {
+      const productIds = String(env.GUMROAD_PRODUCT_IDS || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (productIds.length === 0) {
+        return {
+          valid: false,
+          plan: 'free',
+          provider: 'gumroad',
+          reason: 'GUMROAD_PRODUCT_IDS is not configured on the Cloud Worker yet.',
+        };
+      }
+      for (const productId of productIds) {
+        const form = new URLSearchParams();
+        form.set('product_id', productId);
+        form.set('license_key', trimmed);
+        form.set('increment_uses_count', 'false');
+        const res = await fetch('https://api.gumroad.com/v2/licenses/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: form.toString(),
+        });
+        const data = await res.json().catch(() => ({}));
+        const p = data.purchase || {};
+        const revoked = Boolean(p.refunded || p.chargebacked || p.subscription_ended_at || p.subscription_failed_at);
+        if (data.success && !revoked) {
+          return {
+            valid: true,
+            plan: 'pro',
+            provider: 'gumroad',
+            status: 'active',
+            productId,
+            expiresAt: null,
+          };
+        }
+      }
+      return {
+        valid: false,
+        plan: 'free',
+        provider: 'gumroad',
+        reason: 'Invalid, refunded, or expired Gumroad license key',
+      };
+    }
+
     if (provider === 'lemonsqueezy') {
       const form = new URLSearchParams();
       form.set('license_key', trimmed);
@@ -136,13 +182,20 @@ function renderPasswordGateHtml(shareId, title, hasError = false) {
 </html>`;
 }
 
-function injectCloudCommentWidget(html, shareId, showWatermark) {
+function injectCloudCommentWidget(html, shareId, showWatermark, isPro, checkoutUrl) {
+  const upgradeLink = checkoutUrl || 'https://tangyun2.gumroad.com/l/puowlg';
+  const freeBadge = showWatermark
+    ? `<a class="ph-cloud-badge" href="${upgradeLink}" target="_blank" rel="noopener">Free 7-day preview · Built with ProtoHub (Upgrade)</a>`
+    : '';
+  const commentUi = isPro ? `
+  <button class="ph-cloud-btn" id="ph-open-comments">💬 Feedback</button>` : '';
   const widget = `
 <style id="protohub-cloud-widget-style">
   #ph-cloud-fab { position:fixed; bottom:18px; left:18px; z-index:2147483600; display:flex; gap:8px; align-items:center; font-family:system-ui,-apple-system,sans-serif; }
   .ph-cloud-btn { background:#0f172a; color:#fff; border:1px solid rgba(255,255,255,0.14); border-radius:999px; padding:8px 14px; font-size:12px; font-weight:600; cursor:pointer; box-shadow:0 6px 18px rgba(15,23,42,0.28); }
   .ph-cloud-btn:hover { background:#1e293b; }
-  .ph-cloud-badge { background:rgba(255,255,255,0.92); color:#475569; border:1px solid #e2e8f0; border-radius:999px; padding:6px 11px; font-size:11px; text-decoration:none; font-weight:600; }
+  .ph-cloud-badge { background:rgba(255,255,255,0.94); color:#334155; border:1px solid #cbd5e1; border-radius:999px; padding:6px 12px; font-size:11px; text-decoration:none; font-weight:600; box-shadow:0 4px 12px rgba(15,23,42,0.12); }
+  .ph-cloud-badge:hover { color:#2563eb; border-color:#93c5fd; }
   #ph-comment-drawer { position:fixed; bottom:62px; left:18px; width:320px; max-height:420px; background:#fff; border:1px solid #e2e8f0; border-radius:12px; box-shadow:0 16px 40px rgba(15,23,42,0.22); z-index:2147483601; display:none; flex-direction:column; overflow:hidden; font-family:system-ui,-apple-system,sans-serif; color:#0f172a; }
   #ph-comment-drawer.is-open { display:flex; }
   .ph-cd-head { padding:12px 14px; border-bottom:1px solid #e2e8f0; font-weight:700; font-size:13px; display:flex; justify-content:space-between; align-items:center; }
@@ -152,11 +205,8 @@ function injectCloudCommentWidget(html, shareId, showWatermark) {
   .ph-cd-form input, .ph-cd-form textarea { width:100%; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:6px; padding:6px 8px; font-size:12px; font-family:inherit; }
   .ph-cd-form button { background:#2563eb; color:#fff; border:none; border-radius:6px; padding:7px; font-size:12px; font-weight:600; cursor:pointer; }
 </style>
-<div id="ph-cloud-fab">
-  <button class="ph-cloud-btn" id="ph-open-comments">💬 Feedback</button>
-  ${showWatermark ? '<a class="ph-cloud-badge" href="https://github.com/tang11012003/protohub" target="_blank" rel="noopener">Built with ProtoHub</a>' : ''}
-</div>
-<div id="ph-comment-drawer">
+<div id="ph-cloud-fab">${commentUi}${freeBadge}</div>
+${isPro ? `<div id="ph-comment-drawer">
   <div class="ph-cd-head"><span>Stakeholder Feedback</span><button id="ph-close-comments" style="border:none;background:none;cursor:pointer;color:#64748b;">✕</button></div>
   <div class="ph-cd-list" id="ph-cd-list"><div style="color:#94a3b8;font-size:12px;">Loading comments...</div></div>
   <form class="ph-cd-form" id="ph-cd-form">
@@ -191,7 +241,7 @@ function injectCloudCommentWidget(html, shareId, showWatermark) {
     loadComments();
   };
 })();
-</script>`;
+</script>` : ''}`;
   return html.includes('</body>') ? html.replace('</body>', `${widget}\n</body>`) : `${html}\n${widget}`;
 }
 
@@ -315,7 +365,7 @@ export default {
       if (!rawHtml) {
         return new Response('Prototype HTML asset missing.', { status: 404 });
       }
-      const enhancedHtml = injectCloudCommentWidget(rawHtml, shareId, !meta.removeWatermark);
+      const enhancedHtml = injectCloudCommentWidget(rawHtml, shareId, !meta.removeWatermark, meta.plan === 'pro', env.EARLY_BIRD_CHECKOUT_URL || env.PRO_CHECKOUT_URL);
       return new Response(enhancedHtml, {
         headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, max-age=60' },
       });
