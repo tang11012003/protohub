@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instant FX Transfer — Mobile Prototype</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    .phone-body { max-width: 390px; margin: 0 auto; padding: 18px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .lock-pill { background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .amount-card { background: #0f172a; color: #fff; border-radius: 16px; padding: 20px; margin-bottom: 14px; }
+    .amount-card .sub { font-size: 12px; color: #94a3b8; }
+    .amount-card .val { font-size: 30px; font-weight: 800; margin-top: 4px; }
+    .breakdown { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    .line { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+    .line:last-child { border-bottom: none; font-weight: 700; }
+    .cta { width: 100%; padding: 14px; border: none; border-radius: 12px; background: #2563eb; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main class="phone-body" data-proto-app data-proto-platform="mobile" data-proto-scope="page:transfer">
+    <div class="header">
+      <div style="font-weight:800; font-size:17px;">Confirm Payout</div>
+      <span class="lock-pill" id="fx-countdown">FX Locked · 14:52</span>
+    </div>
+
+    <section class="amount-card" id="payout-summary">
+      <div class="sub">Recipient receives</div>
+      <div class="val">€1,104.96</div>
+      <div class="sub" style="margin-top:8px;">Guaranteed rate: 1 USD = 0.9245 EUR</div>
+    </section>
+
+    <section class="breakdown" id="fee-breakdown">
+      <div class="line"><span>Transfer Principal</span><span>$1,200.00</span></div>
+      <div class="line"><span>Platform Fee (0.4%)</span><span>$4.80</span></div>
+      <div class="line"><span>Estimated Arrival</span><span>Instant (SEPA)</span></div>
+      <div class="line"><span>Total Debited</span><span>$1,204.80</span></div>
+    </section>
+
+    <button class="cta" id="btn-confirm-payout" onclick="alert('Triggers FaceID / Passkey confirmation')">Confirm with Face ID</button>
+  </main>
+
+  <script id="prototypeAnnotationData" type="application/json">
+  {
+    "prototypeId": "fintech-transfer-mobile",
+    "version": 1,
+    "mobile": {
+      "appRoot": "[data-proto-app]",
+      "deviceWidth": 390
+    },
+    "globalMeta": {
+      "name": "Instant FX Transfer",
+      "version": "V1.0"
+    },
+    "globalSections": [
+      {
+        "id": "sec_fx",
+        "title": "1. FX Quote Lock Policy",
+        "content": "Exchange rates are locked for 15 minutes upon entering the confirmation screen. Quotes past 00:00 cannot be submitted without re-quoting."
+      }
+    ],
+    "annotations": [
+      {
+        "id": "anno_fx_expiry",
+        "type": "modify",
+        "typeLabel": "Edge Case",
+        "scope": "page:transfer",
+        "target": "#fx-countdown",
+        "title": "Auto-refresh expired FX quote",
+        "desc": "When the 15-minute timer hits 00:00, disable the primary CTA, display the rate delta inline, and require one tap to accept the refreshed quote before biometric auth.",
+        "sdd": { "blockId": "SEC-5.1 FX Quote Expiry" }
+      },
+      {
+        "id": "anno_biometric",
+        "type": "rule",
+        "typeLabel": "Security Rule",
+        "scope": "page:transfer",
+        "target": "#btn-confirm-payout",
+        "title": "Step-up auth threshold ($1,000+)",
+        "desc": "Transfers >= $1,000 USD require WebAuthn / Face ID verification. Fallback to 6-digit SMS OTP is only allowed when device biometrics are unenrolled.",
+        "sdd": { "blockId": "SEC-6.2 Step-up Auth" }
+      }
+    ]
+  }
+  </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
+  <title>ProtoHub — Spec &amp; Annotation Studio for HTML Prototypes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. Launcher Screen -->
+  <div id="launcher-screen">
+    <div class="launcher-box">
+      <div class="launcher-brand">
+        <div class="launcher-logo-icon">🚀</div>
+        <div class="launcher-title">ProtoHub</div>
+      </div>
+      <div class="launcher-desc" data-i18n-html="launcherDesc">
+        The missing spec &amp; annotation layer for AI-generated HTML prototypes.<br>
+        Multi-page management · WYSIWYG pin annotations · SDD deep links · Single-file export
+      </div>
+      <button class="open-btn" id="btn-open-folder">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+        <span data-i18n="openFolder">Open Prototype Folder</span>
+      </button>
+      <input type="file" id="web-folder-input" webkitdirectory directory multiple style="display:none;">
+
+      <button class="open-btn" id="btn-load-demo" style="background:#f8fafc; color:#1e293b; border:1px solid #cbd5e1; margin-top:10px;">
+        <svg class="ui-icon" style="color:#2563eb;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+        <span data-i18n="loadDemo">Load Interactive Demo (Quick Start)</span>
+      </button>
+
+      <div class="recent-projects-wrap">
+        <div class="recent-title" data-i18n="recentTitle">Recent Projects</div>
+        <div class="recent-list" id="recent-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Top Studio Header (Minimal Linear/Figma-inspired) -->
+  <header class="studio-header">
+    <div class="brand-section">
+      <div class="brand-mark" translate="no">
+        <span class="brand-dot"></span>
+        <span class="brand-name">ProtoHub</span>
+      </div>
+      <button class="icon-ghost-btn" id="btn-switch-project" title="Open or switch prototype folder">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+      </button>
+      <span class="project-folder-name" id="project-folder-name" data-i18n="unloaded">No project</span>
+      <span class="header-divider"></span>
+    </div>
+
+    <!-- Multi-page Tabs -->
+    <div class="tabs-scroll-area" id="tabs-container"></div>
+
+    <!-- Toolbar Actions -->
+    <div class="header-tools">
+      <div class="device-toggle-group">
+        <button class="device-btn is-active" id="btn-view-mobile" title="Mobile Frame">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </button>
+        <button class="device-btn" id="btn-view-pc" title="Desktop View">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </button>
+      </div>
+
+      <button class="tool-btn" id="btn-toggle-inspect" title="Toggle Annotation Edit Mode">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+        <span data-i18n="inspectMode">Annotate</span>
+      </button>
+
+      <span class="header-divider"></span>
+
+      <button class="icon-ghost-btn" id="btn-manage-pages" title="Manage Pages">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></svg>
+      </button>
+
+      <button class="icon-ghost-btn" id="btn-save-current" title="Save to Local HTML (Ctrl+S)">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      </button>
+
+      <button class="icon-ghost-btn" id="btn-toggle-lang" translate="no" title="Switch Language (EN / 中文)" style="font-size:11px; font-weight:700; width:auto; padding:0 6px;">
+        EN/中
+      </button>
+
+      <!-- Consolidated Share / Export Dropdown -->
+      <div class="share-dropdown-wrap" id="share-dropdown-wrap">
+        <button class="tool-btn share-primary-btn" id="btn-share-menu" title="Share, Deploy &amp; Export">
+          <span data-i18n="shareMenu">Share</span>
+          <svg class="ui-icon" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="share-dropdown-menu hidden" id="share-dropdown-menu">
+          <button class="dropdown-item" id="btn-share-lan">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+            <div class="dropdown-text">
+              <div class="dropdown-title" data-i18n="shareLan">Mobile QR &amp; LAN</div>
+              <div class="dropdown-sub" data-i18n="shareLanSub">Preview live on any phone</div>
+            </div>
+          </button>
+          <button class="dropdown-item" id="btn-open-github">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9"/><path d="m8 16 4-4 4 4"/></svg>
+            <div class="dropdown-text">
+              <div class="dropdown-title" data-i18n="publishGithub">GitHub Pages</div>
+              <div class="dropdown-sub" data-i18n="publishGithubSub">1-click public review site</div>
+            </div>
+          </button>
+          <div class="dropdown-sep"></div>
+          <button class="dropdown-item" id="btn-export-single">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <div class="dropdown-text">
+              <div class="dropdown-title" data-i18n="exportSingle">Export Single HTML</div>
+              <div class="dropdown-sub" data-i18n="exportSingleSub">Self-contained offline spec</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. Main Three-Column Workspace -->
+  <div class="studio-main-body">
+    <aside class="studio-docs-sidebar" id="docs-sidebar">
+      <div class="docs-sidebar-head">
+        <div class="docs-title-row">
+          <svg class="ui-icon" style="color:#2563eb;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span class="docs-sidebar-title" data-i18n="docsTitle">Global Spec &amp; Rules</span>
+        </div>
+        <button class="pane-collapse-btn" id="btn-collapse-left" title="Collapse Left Panel">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+      <div class="docs-sidebar-content" id="docs-content-list"></div>
+    </aside>
+
+    <div class="pane-resizer" id="resizer-left" title="Drag to resize · Double-click to reset"></div>
+
+    <div class="prototype-canvas-wrapper">
+      <button class="pane-expand-fab pane-expand-left hidden" id="btn-expand-left" title="Expand Global Spec">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <div class="device-frame-container mobile-view" id="device-frame-container">
+        <iframe id="preview-iframe" src="about:blank"></iframe>
+      </div>
+      <button class="pane-expand-fab pane-expand-right hidden" id="btn-expand-right" title="Expand Spec Annotations">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+
+    <div class="pane-resizer" id="resizer-right" title="Drag to resize · Double-click to reset"></div>
+
+    <aside class="studio-sidebar" id="annotation-sidebar">
+      <div class="sidebar-head">
+        <div class="sidebar-title-row">
+          <span class="sidebar-title" data-i18n="annoTitle">Spec Annotations</span>
+          <span class="badge-count" id="annotation-count">0</span>
+        </div>
+        <button class="pane-collapse-btn" id="btn-collapse-right" title="Collapse Right Panel">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <div class="sidebar-content" id="annotation-list"></div>
+    </aside>
+  </div>
+
+  <!-- 4. Modal: Add/Edit Annotation -->
+  <div class="modal-overlay hidden" id="modal-annotation">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-anno-header-title" data-i18n="modalAnnoTitle">Add Spec Annotation</span>
+        <button type="button" class="modal-close-btn" id="btn-close-anno-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" data-i18n="annoTypeLabel">Change Type</label>
+          <select class="form-select" id="anno-type">
+            <option value="add" data-i18n="annoTypeAdd">New Feature / UI</option>
+            <option value="modify" data-i18n="annoTypeModify">Logic / Interaction Update</option>
+            <option value="rule" data-i18n="annoTypeRule">Business Rule / Formula</option>
+            <option value="logic" data-i18n="annoTypeLogic">API / Data Binding</option>
+            <option value="delete" data-i18n="annoTypeDelete">Deprecate / Remove</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="annoTitleLabel">Annotation Title</label>
+          <input type="text" class="form-input" id="anno-title" data-i18n-placeholder="annoTitlePlaceholder" placeholder="e.g., Prorated seat upgrade calculation">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="annoSelectorLabel">Target Selector (Auto-captured)</label>
+          <input type="text" class="form-input" id="anno-selector" readonly style="background:#f1f5f9;color:#64748b;">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="annoDescLabel">Specification Details</label>
+          <textarea class="form-textarea" id="anno-desc" rows="4" data-i18n-placeholder="annoDescPlaceholder" placeholder="Document edge cases, permissions, validation rules, or API contract..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="annoSddLabel">Linked PRD / SDD Section ID (Optional)</label>
+          <input type="text" class="form-input" id="anno-sdd" data-i18n-placeholder="annoSddPlaceholder" placeholder="e.g., SEC-3.2 Billing Proration">
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between;">
+        <button class="tool-btn" id="btn-delete-anno" style="color:#ef4444; border-color:#fca5a5;">🗑️ <span data-i18n="deleteAnno">Delete</span></button>
+        <button class="tool-btn primary" id="btn-save-anno" data-i18n="saveAnno">Save to HTML File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Modal: Page Manager -->
+  <div class="modal-overlay hidden" id="modal-pages">
+    <div class="modal-dialog" style="width: 540px;">
+      <div class="modal-header">
+        <span class="modal-title" data-i18n="modalPagesTitle">Page Manager</span>
+        <button type="button" class="modal-close-btn" id="btn-close-pages-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px;color:#64748b;margin-bottom:8px;" data-i18n="modalPagesHint">Select pages to display in the top tab bar:</div>
+        <div id="page-manage-list" style="max-height: 220px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px;"></div>
+
+        <div style="margin-top:14px; padding-top:14px; border-top:1px solid #e2e8f0;">
+          <div style="font-size:12px; font-weight:600; color:#475569; margin-bottom:8px;" data-i18n="addCustomPageTitle">Add custom page path (e.g., checkout.html)</div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" class="form-input" id="new-page-path" placeholder="Relative path, e.g., checkout.html">
+            <input type="text" class="form-input" id="new-page-name" placeholder="Display name, e.g., Checkout">
+            <button class="tool-btn" id="btn-add-custom-page" style="white-space:nowrap;" data-i18n="addBtn">Add</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="tool-btn primary" id="btn-save-pages-config" data-i18n="applyPagesConfig">Apply &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Modal: QR Share & Live Preview -->
+  <div class="modal-overlay hidden" id="modal-share">
+    <div class="modal-dialog" style="width: 420px; text-align:center;">
+      <div class="modal-header">
+        <span class="modal-title" data-i18n="modalShareTitle">Mobile QR &amp; Live Preview</span>
+        <button type="button" class="modal-close-btn" id="btn-close-share-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="align-items:center; gap: 12px;">
+        <div style="display:flex; background:#f1f5f9; padding:3px; border-radius:8px; width:100%; border:1px solid #e2e8f0;">
+          <button id="share-tab-direct" style="flex:1; border:none; background:#fff; padding:6px; font-size:12px; font-weight:700; border-radius:6px; cursor:pointer; color:#2563eb; box-shadow:0 1px 3px rgba(0,0,0,0.06);" data-i18n="shareTabDirect">Current Page Direct</button>
+          <button id="share-tab-hub" style="flex:1; border:none; background:transparent; padding:6px; font-size:12px; font-weight:600; border-radius:6px; cursor:pointer; color:#64748b;" data-i18n="shareTabHub">Multi-page Workbench</button>
+        </div>
+
+        <img id="share-qrcode-img" style="width: 190px; height: 190px; border-radius: 12px; border: 1px solid #e2e8f0; padding: 6px; background:#fff;" alt="QR Code">
+
+        <div style="width:100%; text-align:left;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <label style="font-size:11.5px; font-weight:600; color:#475569;" data-i18n="shareUrlLabel">Shareable URL (editable host/IP)</label>
+            <span id="share-page-tag" style="font-size:11px; background:#eff6ff; color:#2563eb; padding:1px 6px; border-radius:4px; font-weight:600;"></span>
+          </div>
+          <input type="text" class="form-input" id="share-url-input" style="font-size:12px; padding:6px 10px; width:100%; font-family:monospace;">
+        </div>
+
+        <div style="font-size:11.5px; color:#64748b; line-height:1.4; background:#f8fafc; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0; width:100%; text-align:left;" data-i18n="shareTip">
+          Tip: Scan with any phone on the same Wi-Fi, or deploy to GitHub Pages / Cloudflare for public access.
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:center; gap:10px;">
+        <button class="tool-btn primary" id="btn-copy-share-url">📋 <span data-i18n="copyLink">Copy URL</span></button>
+        <button class="tool-btn" id="btn-open-share-url" style="background:#fff; color:#2563eb; border-color:#93c5fd;">🌐 <span data-i18n="openNewTab">Open in New Tab</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Modal: Publish to GitHub Pages -->
+  <div class="modal-overlay hidden" id="modal-github">
+    <div class="modal-dialog" style="width: 580px;">
+      <div class="modal-header">
+        <span class="modal-title" data-i18n="modalGhTitle">Publish to GitHub Pages</span>
+        <button type="button" class="modal-close-btn" id="btn-close-github-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12.5px; font-weight:700; color:#1e293b;" data-i18n="ghStep1">1. Connect GitHub Repository</span>
+            <button class="tool-btn" id="btn-gh-new-repo" style="font-size:11px; padding:2px 8px; height:26px; background:#fff; color:#2563eb; border-color:#93c5fd;">
+              <span data-i18n="ghNewRepo">Create Repo on GitHub ↗</span>
+            </button>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <div style="flex:1;">
+              <label class="form-label" style="font-size:11.5px;" data-i18n="ghUserLabel">GitHub Username</label>
+              <input type="text" class="form-input" id="gh-user" placeholder="e.g., your-username">
+            </div>
+            <div style="flex:1;">
+              <label class="form-label" style="font-size:11.5px;" data-i18n="ghRepoNameLabel">Repository Name</label>
+              <input type="text" class="form-input" id="gh-repo-name" placeholder="e.g., my-prototype-demo">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-size:11.5px;" data-i18n="ghRepoUrlLabel">Git Repository URL (auto-filled)</label>
+            <input type="text" class="form-input" id="gh-repo-url" placeholder="https://github.com/your-username/my-prototype-demo.git">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-bottom:12px;">
+          <div class="form-group" style="flex:1; margin-bottom:0;">
+            <label class="form-label" style="font-size:11.5px;" data-i18n="ghBranchLabel">Deploy Branch</label>
+            <input type="text" class="form-input" id="gh-branch" value="gh-pages" placeholder="gh-pages">
+          </div>
+          <div class="form-group" style="flex:1; margin-bottom:0;">
+            <label class="form-label" style="font-size:11.5px;" data-i18n="ghSubdirLabel">Subdirectory (Optional)</label>
+            <input type="text" class="form-input" id="gh-subdir" placeholder="Leave blank for repository root">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label class="form-label" style="font-size:11.5px;" data-i18n="ghTokenLabel">Personal Access Token (PAT, optional for auto Pages setup)</label>
+            <button class="tool-btn" id="btn-gh-get-token" style="font-size:11px; padding:1px 6px; height:24px; background:none; border:none; color:#2563eb; cursor:pointer;" data-i18n="ghGetToken">
+              Generate Token ↗
+            </button>
+          </div>
+          <input type="password" class="form-input" id="gh-token" placeholder="ghp_xxxx (optional if local Git/SSH credentials are configured)">
+          <div style="font-size:11px; color:#94a3b8; margin-top:3px;" data-i18n="ghTokenHint">A token with repo scope enables zero-config push and automatic GitHub Pages activation.</div>
+        </div>
+
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 12px; font-size:12px; color:#1e40af; display:flex; justify-content:space-between; align-items:center;">
+          <span>📦 Publishing <b><span id="gh-page-count">0</span></b> selected pages (with interactive PRD navigation)</span>
+          <span style="color:#2563eb; cursor:pointer; font-weight:600;" id="gh-open-manage-pages">Select Pages ⚙️</span>
+        </div>
+
+        <div id="gh-deploy-status" class="hidden" style="margin-top:12px; padding:12px; border-radius:8px; font-size:12.5px;"></div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="tool-btn" id="btn-test-gh-config">🔍 <span data-i18n="ghTestEnv">Check Git Env</span></button>
+        <button class="tool-btn primary" id="btn-start-gh-deploy">🚀 <span data-i18n="ghStartDeploy">Build &amp; Push to GitHub</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js?v=1.1.0"></script>
+  <script src="html-serializer.js?v=3.2.0"></script>
+  <script src="file-manager.js?v=3.2.0"></script>
+  <script src="engine-assets.js?v=3.2.0"></script>
+  <script src="inspector.js?v=3.2.0"></script>
+  <script src="exporter.js?v=3.2.0"></script>
+  <script src="workbench.js?v=3.3.0"></script>
+</body>
+</html>

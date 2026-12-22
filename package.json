@@ -1,0 +1,43 @@
+{
+  "name": "protohub",
+  "version": "1.0.0",
+  "description": "The missing spec & annotation layer for AI-generated HTML prototypes. Three-column PRD review, WYSIWYG pin annotations, single-file export, and AI Agent Skill.",
+  "main": "main.js",
+  "bin": {
+    "protohub": "./bin/protohub.js"
+  },
+  "scripts": {
+    "start": "node ./bin/protohub.js ./examples",
+    "serve": "node ./bin/protohub.js",
+    "build:demo": "node ./scripts/build-demo.mjs",
+    "desktop": "electron .",
+    "test:engine": "node ./engine/scripts/test-skill.mjs",
+    "bundle:assets": "node ./scripts/bundle-engine-assets.js"
+  },
+  "keywords": [
+    "prototype",
+    "annotation",
+    "prd",
+    "spec",
+    "vibe-coding",
+    "ai-pm",
+    "html-prototype",
+    "agent-skill",
+    "claude-code",
+    "cursor"
+  ],
+  "author": "ProtoHub Contributors",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaaS Billing &amp; Seats — Web Prototype</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    .app-shell { max-width: 980px; margin: 28px auto; padding: 0 20px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .plan-pill { background: #dbeafe; color: #1d4ed8; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    .metric { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; }
+    .metric-label { font-size: 12px; color: #64748b; font-weight: 600; }
+    .metric-value { font-size: 26px; font-weight: 800; margin-top: 6px; }
+    .metric-sub { font-size: 12px; color: #0f766e; margin-top: 4px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .btn-primary { background: #0f172a; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .progress-fill { width: 84%; height: 100%; background: linear-gradient(90deg, #2563eb, #f59e0b); }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #f1f5f9; }
+    th { color: #64748b; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="app-shell" data-proto-app data-proto-platform="web" data-proto-scope="page:billing">
+    <div class="topbar">
+      <div class="brand">Acme AI · Workspace Billing</div>
+      <span class="plan-pill" id="plan-badge">PRO PLAN · 12 SEATS</span>
+    </div>
+
+    <section class="grid">
+      <div class="metric" id="metric-mrr">
+        <div class="metric-label">Current Monthly Spend</div>
+        <div class="metric-value">$228.00</div>
+        <div class="metric-sub">Next invoice: Jan 1, 2027</div>
+      </div>
+      <div class="metric" id="metric-tokens">
+        <div class="metric-label">AI Token Quota</div>
+        <div class="metric-value">842k / 1M</div>
+        <div class="metric-sub" style="color:#b45309;">84.2% used · Warning active</div>
+      </div>
+      <div class="metric" id="metric-proration">
+        <div class="metric-label">Estimated Proration (+5 seats)</div>
+        <div class="metric-value">$38.40</div>
+        <div class="metric-sub">Billed immediately via Polar</div>
+      </div>
+    </section>
+
+    <section class="card" id="quota-card">
+      <div class="card-head">
+        <div>
+          <div style="font-weight:700; font-size:15px;">Token Usage &amp; Seat Controls</div>
+          <div style="font-size:12.5px; color:#64748b;">Soft warning triggers at 80%; hard throttle only at 105% grace buffer.</div>
+        </div>
+        <button class="btn-primary" id="btn-upgrade-seats" onclick="alert('Opens prorated seat upgrade modal')">+ Upgrade Seats</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <table>
+        <thead>
+          <tr><th>Invoice</th><th>Date</th><th>Seats</th><th>Amount</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>INV-2026-12</td><td>Dec 1, 2026</td><td>12</td><td>$228.00</td><td>Paid</td></tr>
+          <tr><td>INV-2026-11</td><td>Nov 1, 2026</td><td>10</td><td>$190.00</td><td>Paid</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script id="prototypeAnnotationData" type="application/json">
+  {
+    "prototypeId": "saas-billing-web",
+    "version": 1,
+    "globalMeta": {
+      "name": "SaaS Billing & Seats",
+      "version": "V1.0"
+    },
+    "globalSections": [
+      {
+        "id": "sec_context",
+        "title": "1. Business Context & Scope",
+        "content": "Self-serve billing workspace for Pro & Team subscriptions. Covers mid-cycle seat proration, token overage guardrails, and invoice history."
+      },
+      {
+        "id": "sec_permissions",
+        "title": "2. Role Permissions",
+        "content": "- **Owner / Billing Admin**: Full access to seat upgrades, payment methods, and invoices.\n- **Member**: Read-only quota status; Upgrade CTA is disabled with tooltip explaining admin approval."
+      }
+    ],
+    "annotations": [
+      {
+        "id": "anno_proration",
+        "type": "rule",
+        "typeLabel": "Business Rule",
+        "scope": "page:billing",
+        "target": "#btn-upgrade-seats",
+        "title": "Mid-cycle seat upgrade proration formula",
+        "desc": "Adding seats mid-cycle charges `(remaining_days / total_cycle_days) * seat_price * added_seats` immediately. Seat reductions apply at next renewal date without partial refunds.",
+        "sdd": { "blockId": "SEC-3.1 Billing Proration" }
+      },
+      {
+        "id": "anno_quota",
+        "type": "logic",
+        "typeLabel": "API / State",
+        "scope": "page:billing",
+        "target": "#metric-tokens",
+        "title": "80% soft warning & 105% grace buffer",
+        "desc": "Crossing 80% fires `quota.warning.80` webhook and turns the status amber. API calls remain unthrottled until 105% to prevent mid-workflow failures.",
+        "sdd": { "blockId": "SEC-4.2 Quota Guardrails" }
+      }
+    ]
+  }
+  </script>
+</body>
+</html>

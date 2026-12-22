@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+demo-site/
+.prototype-review/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.local
