@@ -6,15 +6,23 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const srcDir = path.join(rootDir, 'src');
+const landingDir = path.join(rootDir, 'landing');
 const outDir = path.join(rootDir, 'demo-site');
+const studioOutDir = path.join(outDir, 'studio');
 
 fs.rmSync(outDir, { recursive: true, force: true });
-fs.mkdirSync(outDir, { recursive: true });
+fs.mkdirSync(studioOutDir, { recursive: true });
 
+// 1. Copy official landing page to root of demo-site
+if (fs.existsSync(path.join(landingDir, 'index.html'))) {
+  fs.copyFileSync(path.join(landingDir, 'index.html'), path.join(outDir, 'index.html'));
+}
+
+// 2. Copy Studio interactive demo to /studio/
 for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
   if (!entry.isFile()) continue;
   const from = path.join(srcDir, entry.name);
-  const to = path.join(outDir, entry.name);
+  const to = path.join(studioOutDir, entry.name);
   if (entry.name === 'index.html') {
     let html = fs.readFileSync(from, 'utf8');
     html = html.replace(
@@ -27,4 +35,7 @@ for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
   }
 }
 
-console.log(`Built static online demo at: ${outDir}`);
+// 3. Write CNAME for custom domain on GitHub Pages
+fs.writeFileSync(path.join(outDir, 'CNAME'), 'protohub.soulab.abrdns.com\n', 'utf8');
+
+console.log(`Built official landing site + interactive studio demo at: ${outDir}`);

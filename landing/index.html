@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProtoHub — The Missing Spec &amp; Annotation Layer for AI HTML Prototypes</title>
+  <meta name="description" content="Turn any AI-generated HTML prototype into an interactive three-column PRD review studio with WYSIWYG pin annotations, single-file offline export, and an official AI Agent Skill." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      height: 64px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, #2563eb, #6366f1); }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 18px; border-radius: 9px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface); }
+    .btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .btn-primary:hover { background: #1e293b; }
+    .btn-blue { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-blue:hover { background: var(--primary-hover); }
+
+    /* Hero */
+    .hero { padding: 84px 0 64px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; margin-bottom: 22px;
+    }
+    h1 {
+      margin: 0 auto 18px; max-width: 780px;
+      font-size: clamp(34px, 5vw, 54px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 800;
+    }
+    .hero p {
+      margin: 0 auto 30px; max-width: 640px; font-size: 18px; color: var(--muted);
+    }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    /* Features */
+    .section { padding: 64px 0; border-top: 1px solid var(--line); }
+    .section-title { text-align: center; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 10px; }
+    .section-sub { text-align: center; color: var(--muted); margin: 0 auto 40px; max-width: 600px; font-size: 15.5px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16.5px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* Pricing */
+    .pricing-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .pricing-card.featured {
+      border: 2px solid var(--primary);
+      box-shadow: 0 16px 36px -12px rgba(37, 99, 235, 0.2);
+    }
+    .price-tag { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; margin: 10px 0 4px; }
+    .price-tag span { font-size: 14px; font-weight: 500; color: var(--muted); }
+    .plan-list { list-style: none; padding: 0; margin: 18px 0 24px; font-size: 14px; color: #334155; }
+    .plan-list li { padding: 5px 0; }
+    .plan-list li::before { content: "✓ "; color: #10b981; font-weight: 800; }
+
+    /* Legal & Footer */
+    .legal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; font-size: 13px; color: var(--muted); }
+    .legal-box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+    .legal-box h4 { margin: 0 0 8px; color: var(--ink); font-size: 14px; }
+    footer { border-top: 1px solid var(--line); padding: 32px 0; font-size: 13px; color: var(--muted); }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="./" class="brand"><span class="brand-dot"></span> ProtoHub</a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#legal">Terms &amp; Refund</a>
+        <a href="https://github.com/tang11012003/protohub" target="_blank" rel="noopener">GitHub</a>
+        <a href="./studio/" class="btn btn-primary" style="padding:7px 14px; font-size:13px;">Launch Live Demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="pill">Open Source Core · Local-First · AI Agent Ready</div>
+      <h1>The missing spec &amp; annotation layer for AI-generated HTML prototypes.</h1>
+      <p>
+        Turn any HTML prototype generated by Cursor, Claude Code, Lovable, or v0 into a three-column PRD review studio—with WYSIWYG pin annotations, single-file offline export, and 1-click cloud sharing.
+      </p>
+      <div class="hero-actions">
+        <a href="./studio/" class="btn btn-blue">🚀 Try Interactive Demo (No Signup)</a>
+        <a href="#pricing" class="btn">View Pro Pricing</a>
+        <a href="https://github.com/tang11012003/protohub" target="_blank" rel="noopener" class="btn">★ Star on GitHub</a>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <h2 class="section-title">Built for AI-Native PMs &amp; Product Engineers</h2>
+        <p class="section-sub">Keep your live prototype and business specifications in one place—without bloated design tools or stale screenshots.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Three-Column Spec Studio</h3>
+            <p>Global PRD rules on the left, live Mobile/Desktop interactive canvas in the center, and scoped element pin annotations on the right with draggable resizable panels.</p>
+          </div>
+          <div class="card">
+            <h3>Local-First &amp; Single-File Export</h3>
+            <p>Save structured JSON annotations directly back into your local HTML file (Ctrl+S), or export a self-contained offline HTML deliverable with Markdown &amp; Mermaid support.</p>
+          </div>
+          <div class="card">
+            <h3>Official AI Agent Skill</h3>
+            <p>Ships with a drop-in SKILL.md for Claude Code, Cursor, and Antigravity so your coding agent can audit specs, polish business rules, and apply review feedback automatically.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <div class="container">
+        <h2 class="section-title">Simple, Transparent Pricing</h2>
+        <p class="section-sub">Local-first core is 100% free and MIT open-source forever. Upgrade to Pro for hosted cloud links, passcodes, and stakeholder comment sync.</p>
+        <div class="grid-3">
+          <div class="pricing-card">
+            <div>
+              <div style="font-weight:700; color:var(--muted); font-size:13px;">COMMUNITY</div>
+              <div class="price-tag">$0 <span>/ forever</span></div>
+              <p style="font-size:13.5px; color:var(--muted);">Everything you need for local prototyping and GitHub Pages sharing.</p>
+              <ul class="plan-list">
+                <li>Local-first 3-column Studio &amp; CLI</li>
+                <li>Web &amp; Mobile dual presentation</li>
+                <li>Single-file offline HTML export</li>
+                <li>Official AI Agent Skill (MIT License)</li>
+              </ul>
+            </div>
+            <a href="./studio/" class="btn" style="width:100%;">Open Free Studio</a>
+          </div>
+
+          <div class="pricing-card featured">
+            <div>
+              <div style="font-weight:700; color:var(--primary); font-size:13px;">PRO MONTHLY</div>
+              <div class="price-tag">$15 <span>/ month</span></div>
+              <p style="font-size:13.5px; color:var(--muted);">For active PMs and indie builders sharing live specs with clients &amp; teams.</p>
+              <ul class="plan-list">
+                <li>Unlimited permanent Cloud Share links</li>
+                <li>SHA-256 password-protected prototypes</li>
+                <li>Remove "Built with ProtoHub" watermark</li>
+                <li>Stakeholder comments &amp; AI prompt sync</li>
+              </ul>
+            </div>
+            <a href="https://www.creem.io/product/prod_2gdvSbgILacfT7z7iTy7dU" target="_blank" rel="noopener" class="btn btn-blue" style="width:100%;">Subscribe to Pro ($15/mo)</a>
+          </div>
+
+          <div class="pricing-card">
+            <div>
+              <div style="font-weight:700; color:#7c3aed; font-size:13px;">EARLY BIRD LIFETIME</div>
+              <div class="price-tag">$49 <span>/ one-time</span></div>
+              <p style="font-size:13.5px; color:var(--muted);">Limited launch deal. Pay once, unlock ProtoHub Pro cloud features.</p>
+              <ul class="plan-list">
+                <li>All ProtoHub Pro cloud features</li>
+                <li>Instant License Key delivery via email</li>
+                <li>Password protection &amp; custom clean links</li>
+                <li>Priority feature requests &amp; updates</li>
+              </ul>
+            </div>
+            <a href="https://www.creem.io/product/prod_34mTcPJM77b0b5LWXeUBde" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;">Get Early Bird ($49)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="legal" class="section">
+      <div class="container">
+        <h2 class="section-title" style="font-size:24px;">Terms, Privacy &amp; Refund Policy</h2>
+        <p class="section-sub" style="margin-bottom:28px;">Clear policies for all ProtoHub Pro customers. Need help? Email <a href="mailto:tangyunlizb@gmail.com" style="color:var(--primary); text-decoration:underline;">tangyunlizb@gmail.com</a>.</p>
+        <div class="legal-grid">
+          <div class="legal-box" id="terms">
+            <h4>Terms of Service</h4>
+            <p>ProtoHub Core is provided under the MIT License. ProtoHub Pro licenses grant non-transferable access to hosted Cloud Share features (permanent links, passcode protection, watermark removal, and comment sync). You retain 100% ownership of all HTML prototypes and specifications you upload. Prohibited use includes hosting illegal, malicious, or phishing content.</p>
+          </div>
+          <div class="legal-box" id="privacy">
+            <h4>Privacy Policy</h4>
+            <p>ProtoHub Studio runs locally in your browser and never uploads files without your explicit action. When you use Cloud Share, uploaded prototype HTML and stakeholder comments are stored on Cloudflare edge infrastructure solely to serve your share link. Payments and invoicing are securely processed by Creem.io (Merchant of Record); we never store your payment card details.</p>
+          </div>
+          <div class="legal-box" id="refund">
+            <h4>Refund Policy</h4>
+            <p>We offer a straightforward <strong>14-day refund guarantee</strong> on both ProtoHub Pro Monthly subscriptions and Early Bird Lifetime licenses. If ProtoHub Pro doesn't fit your workflow, email <strong>tangyunlizb@gmail.com</strong> with your order ID within 14 days of purchase for a full refund—no hoops. Monthly subscriptions can be canceled anytime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div>© 2026 ProtoHub · Built by Wanli Tang</div>
+      <div style="display:flex; gap:16px;">
+        <a href="#terms">Terms</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#refund">Refunds</a>
+        <a href="mailto:tangyunlizb@gmail.com">Support: tangyunlizb@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
