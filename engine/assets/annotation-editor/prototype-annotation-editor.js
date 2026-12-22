@@ -1990,6 +1990,8 @@
       "AI润色": "AI Polish",
       "关闭": "Close",
       "确认": "Confirm",
+      "点击原型中的业务元素添加标注": "Click any element on the prototype to add a pin",
+      "点击原型中的业务元素选择目标": "Click any element on the prototype to select target",
       "标题": "Title",
       "标注标题": "Annotation Title",
       "标注正文": "Specification Details",
@@ -2036,7 +2038,7 @@
       let node;
       while ((node = walker.nextNode())) {
         const parent = node.parentElement;
-        if (!parent || parent.isContentEditable || parent.closest("[contenteditable='true']")) continue;
+        if (!parent || parent.isContentEditable || parent.closest("[contenteditable='true']") || parent.closest("[data-proto-app]")) continue;
         const next = translateText(node.nodeValue, lang);
         if (next !== node.nodeValue) node.nodeValue = next;
       }
@@ -2045,14 +2047,17 @@
     function applyEditorLang(lang) {
       currentLang = lang === "zh" ? "zh" : "en";
       const selectors = [
+        "#prototypeAnnotationRoot",
+        ".protoMobile-docs-panel",
+        ".protoMobile-notes-panel",
+        ".protoWeb-review-left",
+        ".protoWeb-review-right",
         ".proto-editor-right-panel",
         ".proto-editor-doc-actions",
         ".proto-editor-doc-editor",
         ".proto-editor-modal",
-        ".proto-editor-toolbar",
-        ".protoMobile-docs-head",
-        ".protoMobile-notes-head",
-        ".protoWeb-review-head"
+        ".proto-editor-overlay",
+        ".proto-editor-banner"
       ];
       selectors.forEach((sel) => {
         document.querySelectorAll(sel).forEach((el) => applyToRoot(el, currentLang));
