@@ -1,6 +1,7 @@
 name = "protohub-cloud"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
 
 [vars]
 # Replace with your Polar.sh Organization ID (from https://polar.sh dashboard)
@@ -8,14 +9,9 @@ POLAR_ORGANIZATION_ID = "your-polar-org-id"
 # Free tier default TTL in days (Pro users can create permanent links)
 FREE_TTL_DAYS = "7"
 # Public checkout URL shown in Studio upgrade CTA (Polar.sh checkout link)
-PRO_CHECKOUT_URL = "https://polar.sh/your-handle/protohub-pro"
+PRO_CHECKOUT_URL = "https://polar.sh"
 
-# Create with: npx wrangler r2 bucket create protohub-shares
-[[r2_buckets]]
-binding = "SHARES_BUCKET"
-bucket_name = "protohub-shares"
-
-# Create with: npx wrangler kv namespace create SHARES_META
+# Cloudflare KV stores metadata, comments, and hosted HTML (up to 25 MB per file, zero credit card required)
 [[kv_namespaces]]
 binding = "SHARES_META"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "7b940804d1f546cfbd477c7bac5b4fa1"

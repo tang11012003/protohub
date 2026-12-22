@@ -221,9 +221,13 @@ export default {
       const expiresAt = ttlDays ? new Date(Date.now() + ttlDays * 86400 * 1000).toISOString() : null;
       const passwordHash = body.password ? await sha256Hex(String(body.password)) : null;
 
-      await env.SHARES_BUCKET.put(`shares/${shareId}.html`, body.html, {
-        httpMetadata: { contentType: 'text/html; charset=utf-8' },
-      });
+      if (env.SHARES_BUCKET) {
+        await env.SHARES_BUCKET.put(`shares/${shareId}.html`, body.html, {
+          httpMetadata: { contentType: 'text/html; charset=utf-8' },
+        });
+      } else {
+        await env.SHARES_META.put(`html:${shareId}`, body.html);
+      }
 
       const meta = {
         id: shareId,
@@ -277,11 +281,16 @@ export default {
         }
       }
 
-      const obj = await env.SHARES_BUCKET.get(`shares/${shareId}.html`);
-      if (!obj) {
+      let rawHtml = null;
+      if (env.SHARES_BUCKET) {
+        const obj = await env.SHARES_BUCKET.get(`shares/${shareId}.html`);
+        rawHtml = obj ? await obj.text() : null;
+      } else {
+        rawHtml = await env.SHARES_META.get(`html:${shareId}`);
+      }
+      if (!rawHtml) {
         return new Response('Prototype HTML asset missing.', { status: 404 });
       }
-      const rawHtml = await obj.text();
       const enhancedHtml = injectCloudCommentWidget(rawHtml, shareId, !meta.removeWatermark);
       return new Response(enhancedHtml, {
         headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, max-age=60' },

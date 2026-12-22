@@ -118,8 +118,9 @@ class WorkbenchApp {
 
     let lastCommentsApiUrl = '';
 
+    const DEFAULT_CLOUD_ENDPOINT = 'https://protohub-cloud.tangyunlizb.workers.dev';
     const loadSavedCloudPrefs = () => {
-      const savedEndpoint = localStorage.getItem('protohub_cloud_endpoint') || '';
+      const savedEndpoint = localStorage.getItem('protohub_cloud_endpoint') || DEFAULT_CLOUD_ENDPOINT;
       const savedLicense = localStorage.getItem('protohub_polar_license') || '';
       if (endpointInput) endpointInput.value = savedEndpoint;
       if (licenseInput) licenseInput.value = savedLicense;
