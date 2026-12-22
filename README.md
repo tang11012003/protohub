@@ -93,6 +93,7 @@ protohub/
 ├── src/                        # Studio Web UI (EN/ZH i18n, zero build step)
 ├── engine/                     # Core annotation runtime, injectors, quality & single-HTML auditors
 ├── examples/                   # Built-in Web SaaS & Mobile Fintech demo prototypes
+├── cloud-worker/               # Optional Cloudflare Workers + R2 + Polar.sh Pro Cloud Share backend
 └── skills/prototype-annotation # Official Agent Skill specification
 ```
 

@@ -94,6 +94,199 @@ class WorkbenchApp {
     };
   }
 
+  initCloudShareModal() {
+    const modal = document.getElementById('modal-cloud-share');
+    const btnOpen = document.getElementById('btn-open-cloud-share');
+    const btnClose = document.getElementById('btn-close-cloud-modal');
+    const endpointInput = document.getElementById('cloud-endpoint-input');
+    const licenseInput = document.getElementById('cloud-license-input');
+    const btnVerify = document.getElementById('btn-verify-polar-license');
+    const licenseMsg = document.getElementById('cloud-license-msg');
+    const proBadge = document.getElementById('cloud-pro-badge');
+    const passcodeInput = document.getElementById('cloud-passcode-input');
+    const removeWatermarkInput = document.getElementById('cloud-remove-watermark');
+    const btnUpload = document.getElementById('btn-upload-cloud-share');
+    const resultBox = document.getElementById('cloud-share-result');
+    const resultUrlInput = document.getElementById('cloud-result-url');
+    const btnCopyUrl = document.getElementById('btn-copy-cloud-url');
+    const btnOpenUrl = document.getElementById('btn-open-cloud-url');
+    const btnPullComments = document.getElementById('btn-pull-cloud-comments');
+    const commentsPrompt = document.getElementById('cloud-comments-prompt');
+    const errBox = document.getElementById('cloud-share-error');
+
+    if (!modal || !btnOpen) return;
+
+    let lastCommentsApiUrl = '';
+
+    const loadSavedCloudPrefs = () => {
+      const savedEndpoint = localStorage.getItem('protohub_cloud_endpoint') || '';
+      const savedLicense = localStorage.getItem('protohub_polar_license') || '';
+      if (endpointInput) endpointInput.value = savedEndpoint;
+      if (licenseInput) licenseInput.value = savedLicense;
+      if (savedLicense && proBadge) {
+        proBadge.textContent = 'Pro Key Saved';
+        proBadge.style.background = '#dcfce7';
+        proBadge.style.color = '#166534';
+      }
+    };
+
+    btnOpen.addEventListener('click', () => {
+      loadSavedCloudPrefs();
+      if (errBox) errBox.classList.add('hidden');
+      modal.classList.remove('hidden');
+    });
+
+    if (btnClose) btnClose.addEventListener('click', () => modal.classList.add('hidden'));
+
+    if (btnVerify) {
+      btnVerify.addEventListener('click', async () => {
+        const endpoint = (endpointInput?.value || '').trim().replace(/\/+$/, '');
+        const key = (licenseInput?.value || '').trim();
+        if (!endpoint) {
+          if (licenseMsg) licenseMsg.textContent = 'Please enter your Cloud Worker Endpoint first.';
+          return;
+        }
+        localStorage.setItem('protohub_cloud_endpoint', endpoint);
+        if (!key) {
+          localStorage.removeItem('protohub_polar_license');
+          if (proBadge) { proBadge.textContent = 'Free (7-day link)'; proBadge.style.background = '#f1f5f9'; proBadge.style.color = '#475569'; }
+          if (licenseMsg) licenseMsg.textContent = 'License cleared. Using Free tier.';
+          return;
+        }
+        if (licenseMsg) licenseMsg.textContent = 'Verifying with Polar.sh...';
+        try {
+          const res = await fetch(`${endpoint}/api/license/verify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ licenseKey: key })
+          });
+          const data = await res.json();
+          if (data.valid) {
+            localStorage.setItem('protohub_polar_license', key);
+            if (proBadge) { proBadge.textContent = '👑 Pro Active'; proBadge.style.background = '#dcfce7'; proBadge.style.color = '#166534'; }
+            if (licenseMsg) licenseMsg.textContent = '✅ Polar.sh Pro license verified!';
+          } else {
+            if (proBadge) { proBadge.textContent = 'Free (7-day link)'; proBadge.style.background = '#f1f5f9'; proBadge.style.color = '#475569'; }
+            if (licenseMsg) licenseMsg.textContent = `❌ ${data.reason || 'Invalid license key'}`;
+          }
+        } catch (err) {
+          if (licenseMsg) licenseMsg.textContent = `❌ Network error: ${err.message}`;
+        }
+      });
+    }
+
+    if (btnUpload) {
+      btnUpload.addEventListener('click', async () => {
+        if (errBox) errBox.classList.add('hidden');
+        const endpoint = (endpointInput?.value || '').trim().replace(/\/+$/, '');
+        if (!endpoint) {
+          if (errBox) {
+            errBox.textContent = 'Please enter your deployed Cloudflare Worker URL (see cloud-worker/README.md for 3-min setup).';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+        if (!this.activePage) return;
+        localStorage.setItem('protohub_cloud_endpoint', endpoint);
+        const licenseKey = (licenseInput?.value || '').trim();
+        if (licenseKey) localStorage.setItem('protohub_polar_license', licenseKey);
+
+        btnUpload.disabled = true;
+        try {
+          let htmlPayload = '';
+          if (this.hasBackendServer() && !this.isWebMode) {
+            const rawRes = await fetch(`${this.apiBase}/${this.activePage.path}`);
+            const rawHtml = await rawRes.text();
+            htmlPayload = this.engine.prepareHtmlForReview(
+              rawHtml,
+              this.activePage.path,
+              this.currentAnnotations || [],
+              this.activePage.globalSections || [],
+              this.projectInfo?.pages || [],
+              this.viewMode
+            );
+          } else {
+            const sourceHtml = this.activePage.originalHtml || this.activePage.htmlContent || '';
+            htmlPayload = this.engine.prepareHtmlForReview(
+              sourceHtml,
+              this.activePage.path,
+              this.currentAnnotations || [],
+              this.activePage.globalSections || [],
+              this.projectInfo?.pages || [],
+              this.viewMode
+            );
+          }
+
+          const res = await fetch(`${endpoint}/api/shares`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(licenseKey ? { 'X-ProtoHub-License': licenseKey } : {})
+            },
+            body: JSON.stringify({
+              title: this.activePage.name || this.activePage.path,
+              html: htmlPayload,
+              password: (passcodeInput?.value || '').trim() || undefined,
+              removeWatermark: Boolean(removeWatermarkInput?.checked)
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || `Upload failed (${res.status})`);
+          }
+          lastCommentsApiUrl = data.commentsApiUrl || '';
+          if (resultUrlInput) resultUrlInput.value = data.shareUrl;
+          if (resultBox) resultBox.classList.remove('hidden');
+          if (commentsPrompt) commentsPrompt.classList.add('hidden');
+        } catch (err) {
+          if (errBox) {
+            errBox.textContent = err.message;
+            errBox.classList.remove('hidden');
+          }
+        } finally {
+          btnUpload.disabled = false;
+        }
+      });
+    }
+
+    if (btnCopyUrl) {
+      btnCopyUrl.addEventListener('click', () => {
+        if (resultUrlInput?.value) {
+          navigator.clipboard.writeText(resultUrlInput.value);
+          btnCopyUrl.textContent = 'Copied!';
+          setTimeout(() => { btnCopyUrl.textContent = 'Copy'; }, 1500);
+        }
+      });
+    }
+
+    if (btnOpenUrl) {
+      btnOpenUrl.addEventListener('click', () => {
+        if (resultUrlInput?.value) window.open(resultUrlInput.value, '_blank');
+      });
+    }
+
+    if (btnPullComments) {
+      btnPullComments.addEventListener('click', async () => {
+        if (!lastCommentsApiUrl) return;
+        try {
+          const res = await fetch(lastCommentsApiUrl);
+          const data = await res.json();
+          const items = data.comments || [];
+          const formatted = items.length
+            ? `Apply the following stakeholder review feedback to ${this.activePage?.path || 'prototype.html'}:\n\n` +
+              items.map((c, i) => `${i + 1}. [${c.author}] (${(c.createdAt || '').slice(0, 10)}): ${c.body}`).join('\n')
+            : 'No stakeholder comments posted on this link yet.';
+          if (commentsPrompt) {
+            commentsPrompt.value = formatted;
+            commentsPrompt.classList.remove('hidden');
+          }
+        } catch (err) {
+          if (errBox) { errBox.textContent = err.message; errBox.classList.remove('hidden'); }
+        }
+      });
+    }
+  }
+
   initPanelResizers() {
     const leftPane = this.dom.docsSidebar;
     const rightPane = this.dom.sidebar;
@@ -377,7 +570,7 @@ class WorkbenchApp {
       this.dom.btnToggleLang.addEventListener('click', () => window.protoHubI18n.toggleLang());
     }
 
-    // 统一 Share / Export 下拉菜单
+      // 统一 Share / Export 下拉菜单
     const btnShareMenu = document.getElementById('btn-share-menu');
     const shareDropdown = document.getElementById('share-dropdown-menu');
     if (btnShareMenu && shareDropdown) {
@@ -392,6 +585,9 @@ class WorkbenchApp {
         shareDropdown.classList.add('hidden');
       });
     }
+
+    // Cloud Share (Pro) 弹窗绑定
+    this.initCloudShareModal();
 
         // 物理保存当前页
     if (this.dom.btnSaveCurrent) {
