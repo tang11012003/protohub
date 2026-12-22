@@ -1,6 +1,7 @@
 {
   "name": "protohub-cloud-worker",
   "version": "1.0.0",
+  "type": "module",
   "private": true,
   "description": "Zero-server-cost Cloudflare Worker backend for ProtoHub Cloud Share, Password Protection, Online Comments, and Polar.sh Pro Licensing.",
   "scripts": {
