@@ -1974,6 +1974,7 @@
       "已删除": "Deleted",
       "暂无标注内容": "No description yet",
       "暂无标注": "No annotations",
+      "当前范围没有符合条件的标注": "No matching annotations in this scope",
       "暂无说明栏目": "No spec sections yet",
       "正文": "Paragraph",
       "一级标题": "Heading 1",
@@ -2001,6 +2002,11 @@
     const EN_TO_ZH = Object.fromEntries(Object.entries(ZH_TO_EN).map(([zh, en]) => [en, zh]));
 
     function getLang() {
+      try {
+        if (window.parent && window.parent !== window && window.parent.protoHubI18n) {
+          return window.parent.protoHubI18n.getLang() || "en";
+        }
+      } catch (_) {}
       try {
         return localStorage.getItem("protohub_lang") || "en";
       } catch (_) {
