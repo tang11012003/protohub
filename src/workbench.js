@@ -118,7 +118,7 @@ class WorkbenchApp {
 
     let lastCommentsApiUrl = '';
 
-    const DEFAULT_CLOUD_ENDPOINT = 'https://protohub-cloud.tangyunlizb.workers.dev';
+    const DEFAULT_CLOUD_ENDPOINT = 'https://protohub-cloud.vercel.app';
     const loadSavedCloudPrefs = () => {
       const savedEndpoint = localStorage.getItem('protohub_cloud_endpoint') || DEFAULT_CLOUD_ENDPOINT;
       const savedLicense = localStorage.getItem('protohub_polar_license') || '';
