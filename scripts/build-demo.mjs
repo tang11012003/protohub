@@ -13,9 +13,12 @@ const studioOutDir = path.join(outDir, 'studio');
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(studioOutDir, { recursive: true });
 
-// 1. Copy official landing page to root of demo-site
+// 1. Copy official landing page & favicon to root of demo-site
 if (fs.existsSync(path.join(landingDir, 'index.html'))) {
   fs.copyFileSync(path.join(landingDir, 'index.html'), path.join(outDir, 'index.html'));
+}
+if (fs.existsSync(path.join(srcDir, 'favicon.svg'))) {
+  fs.copyFileSync(path.join(srcDir, 'favicon.svg'), path.join(outDir, 'favicon.svg'));
 }
 
 // 2. Copy Studio interactive demo to /studio/
