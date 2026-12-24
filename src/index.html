@@ -361,14 +361,15 @@
 
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:12px; font-weight:700; color:#1e3a8a;" data-i18n="proLicenseLabel">ProtoHub Pro License Key (Optional)</span>
+            <span style="font-size:12px; font-weight:700; color:#1e3a8a;" data-i18n="proLicenseLabel">API Token (Free) or Pro License Key</span>
             <span style="display:inline-flex; gap:10px; align-items:center;">
-              <a id="cloud-upgrade-link" href="https://tangyun2.gumroad.com/l/jdhhg" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:#2563eb; text-decoration:none;">Pro $15/mo ↗</a>
-              <a id="cloud-earlybird-link" href="https://tangyun2.gumroad.com/l/puowlg" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:#7c3aed; text-decoration:none;">Early Bird $49 LTD ↗</a>
+              <a href="https://protohub-cloud.vercel.app/login?plan=free" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:#059669; text-decoration:none;">Get Free Token ↗</a>
+              <a id="cloud-upgrade-link" href="https://protohub-cloud.vercel.app/login?plan=pro" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:#2563eb; text-decoration:none;">Pro $15/mo ↗</a>
+              <a id="cloud-earlybird-link" href="https://protohub-cloud.vercel.app/login?plan=early_bird" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:#7c3aed; text-decoration:none;">Early Bird $49 LTD ↗</a>
             </span>
           </div>
           <div style="display:flex; gap:8px;">
-            <input type="text" class="form-input" id="cloud-license-input" placeholder="PROTO-XXXX-XXXX-XXXX" style="font-family:monospace; font-size:12px; flex:1;">
+            <input type="text" class="form-input" id="cloud-license-input" placeholder="ph_... (Free Token) or Pro License Key" style="font-family:monospace; font-size:12px; flex:1;">
             <button class="tool-btn" id="btn-verify-polar-license" style="height:34px;" data-i18n="verifyLicenseBtn">Verify</button>
           </div>
           <div id="cloud-license-msg" style="font-size:11.5px; color:#475569; margin-top:5px;"></div>

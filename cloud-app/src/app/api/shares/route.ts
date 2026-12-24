@@ -63,7 +63,21 @@ export async function POST(request: Request) {
   }
 
   const entitlement = await resolveRequestEntitlement(request, body.licenseKey);
-  const isPro = entitlement.valid && entitlement.plan === 'pro';
+
+  // Require a free account (Personal API Token / Auth session) or valid Pro License Key
+  if (!entitlement.valid) {
+    return NextResponse.json(
+      {
+        error:
+          'Free ProtoHub Cloud account required. Sign up free at https://protohub-cloud.vercel.app/login?plan=free to copy your personal API Token.',
+        authRequired: true,
+        loginUrl: 'https://protohub-cloud.vercel.app/login?plan=free',
+      },
+      { status: 401, headers: CORS_HEADERS }
+    );
+  }
+
+  const isPro = entitlement.plan === 'pro';
   const checkoutUrl =
     process.env.NEXT_PUBLIC_PRO_CHECKOUT_URL || 'https://tangyun2.gumroad.com/l/jdhhg';
 
