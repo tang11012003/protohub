@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Check,
@@ -12,6 +13,7 @@ import {
   LogOut,
   MessageSquare,
   RefreshCw,
+  Shield,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -63,11 +65,13 @@ export default function DashboardClient({
   initialShares,
   proCheckoutUrl,
   earlyBirdCheckoutUrl,
+  isAdmin = false,
 }: {
   initialProfile: DashboardProfile;
   initialShares: DashboardShare[];
   proCheckoutUrl: string;
   earlyBirdCheckoutUrl: string;
+  isAdmin?: boolean;
 }) {
   const router = useRouter();
   const [profile, setProfile] = useState<DashboardProfile>(initialProfile);
@@ -234,7 +238,25 @@ export default function DashboardClient({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="https://protohub.soulab.abrdns.com/studio/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-200 transition hover:bg-blue-500/20"
+            >
+              Open Studio
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/15 px-3 py-1.5 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/25"
+              >
+                <Shield className="h-3.5 w-3.5" />
+                Admin
+              </Link>
+            )}
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                 isPro
@@ -375,7 +397,13 @@ export default function DashboardClient({
                 Upload Single-File HTML Prototype
               </h2>
               <p className="mt-1 text-xs text-slate-400">
-                Upload an exported <code>.html</code> prototype directly from your browser.
+                Upload an exported <code>.html</code> prototype directly from your browser.{' '}
+                {!isPro && (
+                  <span className="text-blue-300">
+                    Free plan works right away — just click &ldquo;Choose .html File&rdquo; to get a
+                    7-day public link.
+                  </span>
+                )}
               </p>
             </div>
           </div>

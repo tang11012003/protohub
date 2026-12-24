@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { isAdminEmail } from '@/lib/admin-auth';
 import DashboardClient, { type DashboardProfile, type DashboardShare } from '@/components/DashboardClient';
 
 export const dynamic = 'force-dynamic';
@@ -73,6 +74,7 @@ export default async function DashboardPage() {
       initialShares={safeShares}
       proCheckoutUrl={proCheckoutUrl}
       earlyBirdCheckoutUrl={earlyBirdCheckoutUrl}
+      isAdmin={isAdminEmail(user.email)}
     />
   );
 }
