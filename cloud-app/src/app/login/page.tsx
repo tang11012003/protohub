@@ -8,7 +8,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup' | 'magic'>('signin');
-  const [selectedPlan, setSelectedPlan] = useState<'pro' | 'early_bird' | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<'free' | 'pro' | 'early_bird' | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -18,13 +18,16 @@ export default function LoginPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const plan = params.get('plan');
-    if (plan === 'pro' || plan === 'early_bird') {
+    if (plan === 'free' || plan === 'pro' || plan === 'early_bird') {
       setSelectedPlan(plan);
       setMode('signup');
     }
   }, []);
 
-  const nextPath = selectedPlan ? `/dashboard?upgrade=${selectedPlan}` : '/dashboard';
+  const nextPath =
+    selectedPlan === 'pro' || selectedPlan === 'early_bird'
+      ? `/dashboard?upgrade=${selectedPlan}`
+      : '/dashboard';
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -92,11 +95,22 @@ export default function LoginPage() {
 
         {selectedPlan && (
           <div className="mb-4 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3.5 py-2.5 text-xs text-blue-200">
-            <strong>Step 1 of 2:</strong> Create your free account (or sign in) to continue to{' '}
-            <strong>
-              {selectedPlan === 'early_bird' ? 'Early Bird Lifetime ($49)' : 'Pro Monthly ($15/mo)'}
-            </strong>{' '}
-            checkout.
+            {selectedPlan === 'free' ? (
+              <>
+                <strong>Free Forever:</strong> Create your free account to launch{' '}
+                <strong>ProtoHub Studio</strong> and unlock 7-day cloud prototype sharing.
+              </>
+            ) : (
+              <>
+                <strong>Step 1 of 2:</strong> Create your free account (or sign in) to continue to{' '}
+                <strong>
+                  {selectedPlan === 'early_bird'
+                    ? 'Early Bird Lifetime ($49)'
+                    : 'Pro Monthly ($15/mo)'}
+                </strong>{' '}
+                checkout.
+              </>
+            )}
           </div>
         )}
 
