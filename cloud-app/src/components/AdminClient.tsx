@@ -65,8 +65,17 @@ export default function AdminClient({
 }) {
   const [users, setUsers] = useState<AdminUserRow[]>(initialUsers);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [copiedEmails, setCopiedEmails] = useState(false);
 
   const proCount = users.filter((u) => u.plan === 'pro').length;
+  const freeEmails = users.filter((u) => u.plan !== 'pro').map((u) => u.email);
+
+  async function copyFreeEmails() {
+    if (!freeEmails.length) return;
+    await navigator.clipboard.writeText(freeEmails.join(', '));
+    setCopiedEmails(true);
+    setTimeout(() => setCopiedEmails(false), 1800);
+  }
 
   async function toggleUserPlan(user: AdminUserRow) {
     const nextPlan = user.plan === 'pro' ? 'free' : 'pro';
@@ -161,9 +170,21 @@ export default function AdminClient({
 
         {/* Registered Users Table */}
         <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-white">Registered Users ({users.length})</h2>
-            <span className="text-xs text-slate-400">1-click grant / revoke Pro Lifetime</span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={freeEmails.length === 0}
+                onClick={copyFreeEmails}
+                className="rounded-lg border border-blue-500/40 bg-blue-500/10 px-3 py-1 text-[11px] font-semibold text-blue-200 transition hover:bg-blue-500/20 disabled:opacity-40"
+              >
+                {copiedEmails
+                  ? 'Copied!'
+                  : `Copy Free User Emails (${freeEmails.length})`}
+              </button>
+              <span className="text-xs text-slate-400">1-click grant / revoke Pro Lifetime</span>
+            </div>
           </div>
 
           <div className="overflow-x-auto">

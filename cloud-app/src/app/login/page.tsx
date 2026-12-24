@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
@@ -8,11 +8,23 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup' | 'magic'>('signin');
+  const [selectedPlan, setSelectedPlan] = useState<'pro' | 'early_bird' | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const plan = params.get('plan');
+    if (plan === 'pro' || plan === 'early_bird') {
+      setSelectedPlan(plan);
+      setMode('signup');
+    }
+  }, []);
+
+  const nextPath = selectedPlan ? `/dashboard?upgrade=${selectedPlan}` : '/dashboard';
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -23,12 +35,13 @@ export default function LoginPage() {
     try {
       const supabase = createSupabaseBrowserClient();
       const normalizedEmail = email.trim().toLowerCase();
+      const callbackUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
       if (mode === 'magic') {
         const { error: magicErr } = await supabase.auth.signInWithOtp({
           email: normalizedEmail,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: callbackUrl,
           },
         });
         if (magicErr) throw magicErr;
@@ -38,15 +51,15 @@ export default function LoginPage() {
           email: normalizedEmail,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: callbackUrl,
           },
         });
         if (signUpErr) throw signUpErr;
         if (data.session) {
-          router.push('/dashboard');
+          router.push(nextPath);
           router.refresh();
         } else {
-          setMessage('Account created! Please check your email to confirm and sign in.');
+          setMessage('Account created! Please check your email to confirm and continue.');
         }
       } else {
         const { error: signInErr } = await supabase.auth.signInWithPassword({
@@ -54,7 +67,7 @@ export default function LoginPage() {
           password,
         });
         if (signInErr) throw signInErr;
-        router.push('/dashboard');
+        router.push(nextPath);
         router.refresh();
       }
     } catch (err) {
@@ -77,6 +90,16 @@ export default function LoginPage() {
           <span className="text-xs text-slate-400">Supabase Auth</span>
         </div>
 
+        {selectedPlan && (
+          <div className="mb-4 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3.5 py-2.5 text-xs text-blue-200">
+            <strong>Step 1 of 2:</strong> Create your free account (or sign in) to continue to{' '}
+            <strong>
+              {selectedPlan === 'early_bird' ? 'Early Bird Lifetime ($49)' : 'Pro Monthly ($15/mo)'}
+            </strong>{' '}
+            checkout.
+          </div>
+        )}
+
         <h1 className="text-xl font-bold text-white">
           {mode === 'signin'
             ? 'Sign in to your workspace'
@@ -85,7 +108,7 @@ export default function LoginPage() {
               : 'Sign in with Magic Link'}
         </h1>
         <p className="mt-1.5 text-sm text-slate-400">
-          Use the same email as your Gumroad purchase to auto-activate Pro.
+          Your account email automatically links your Pro subscription and cloud shares.
         </p>
 
         <div className="mt-5 grid grid-cols-3 gap-1 rounded-xl bg-slate-950 p-1 text-xs font-medium">
@@ -168,7 +191,9 @@ export default function LoginPage() {
               : mode === 'signin'
                 ? 'Sign In'
                 : mode === 'signup'
-                  ? 'Create Account'
+                  ? selectedPlan
+                    ? 'Create Account & Continue'
+                    : 'Create Account'
                   : 'Send Magic Link'}
           </button>
         </form>

@@ -2,11 +2,6 @@ import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Cloud, Lock, MessageSquare, ShieldCheck } from 'lucide-react';
 
 export default function HomePage() {
-  const proUrl =
-    process.env.NEXT_PUBLIC_PRO_CHECKOUT_URL || 'https://tangyun2.gumroad.com/l/jdhhg';
-  const earlyBirdUrl =
-    process.env.NEXT_PUBLIC_EARLY_BIRD_CHECKOUT_URL || 'https://tangyun2.gumroad.com/l/puowlg';
-
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur">
@@ -57,14 +52,12 @@ export default function HomePage() {
               Get Started Free
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <a
-              href={earlyBirdUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/login?plan=early_bird"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white"
             >
               Early Bird Lifetime Pro
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -142,22 +135,18 @@ export default function HomePage() {
               </li>
             </ul>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href={proUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/login?plan=pro"
                 className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
               >
                 Subscribe Monthly
-              </a>
-              <a
-                href={earlyBirdUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              </Link>
+              <Link
+                href="/login?plan=early_bird"
                 className="rounded-xl border border-blue-400/40 bg-blue-500/10 px-4 py-2.5 text-sm font-semibold text-blue-200 transition hover:bg-blue-500/20"
               >
                 Grab Early Bird
-              </a>
+              </Link>
             </div>
           </div>
         </div>

@@ -77,6 +77,7 @@ export default function DashboardClient({
   const [profile, setProfile] = useState<DashboardProfile>(initialProfile);
   const [shares, setShares] = useState<DashboardShare[]>(initialShares);
   const [origin, setOrigin] = useState('');
+  const [upgradeIntent, setUpgradeIntent] = useState<'pro' | 'early_bird' | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [rotatingToken, setRotatingToken] = useState(false);
 
@@ -94,6 +95,10 @@ export default function DashboardClient({
 
   useEffect(() => {
     setOrigin(window.location.origin);
+    const u = new URLSearchParams(window.location.search).get('upgrade');
+    if (u === 'pro' || u === 'early_bird') {
+      setUpgradeIntent(u);
+    }
   }, []);
 
   const isPro = profile.plan === 'pro';
@@ -280,6 +285,36 @@ export default function DashboardClient({
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
+        {!isPro && upgradeIntent && (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-500/40 bg-blue-950/50 px-6 py-4">
+            <div>
+              <div className="text-sm font-bold text-white">
+                Step 2 of 2: Complete your{' '}
+                {upgradeIntent === 'early_bird'
+                  ? 'Early Bird Lifetime ($49)'
+                  : 'ProtoHub Pro Monthly ($15/mo)'}{' '}
+                upgrade
+              </div>
+              <p className="mt-0.5 text-xs text-blue-200/80">
+                Your account ({profile.email}) is prefilled — Pro unlocks automatically right after
+                checkout.
+              </p>
+            </div>
+            <a
+              href={appendEmailParam(
+                upgradeIntent === 'early_bird' ? earlyBirdCheckoutUrl : proCheckoutUrl,
+                profile.email
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500"
+            >
+              Continue to Gumroad Checkout
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        )}
+
         {/* Row 1: Studio Connection + Subscription Card */}
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
